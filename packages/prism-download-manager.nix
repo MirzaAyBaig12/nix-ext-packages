@@ -116,14 +116,15 @@ buildFHSEnv {
     mkdir -p $out/share/icons
     cp -r ${unwrapped}/usr/share/icons/hicolor $out/share/icons/
 
-    # absolute Exec: some compositors (kwin) don't resolve a bare Exec via PATH
+    # absolute Exec: some compositors (kwin) don't resolve a bare Exec via PATH.
+    # buildFHSEnv names the launcher after pname, so there is no bin/prism.
     mkdir -p $out/share/applications
     cat > $out/share/applications/prism.desktop <<EOF
     [Desktop Entry]
     Type=Application
     Name=Prism
     Comment=Fast multi-connection download manager
-    Exec=$out/bin/prism %U
+    Exec=$out/bin/${pname} %U
     Icon=prism
     Terminal=false
     Categories=Utility;Network;
@@ -140,6 +141,6 @@ buildFHSEnv {
     license = lib.licenses.mit;
     sourceProvenance = [ lib.sourceTypes.binaryNativeCode ];
     platforms = [ "x86_64-linux" ];
-    mainProgram = "prism";
+    mainProgram = pname;
   };
 }
