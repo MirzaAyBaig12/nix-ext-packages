@@ -151,6 +151,7 @@ the latest `nixos-unstable` and Lix `main`. So:
 | [`prism-download-manager`](packages/prism-download-manager.nix) | Prism, a fast multi-connection download manager with browser integration, video downloads and torrents. | Official `.deb`, run in an FHS env |
 | [`sklauncher`](packages/sklauncher.nix) | SKLauncher, a Minecraft launcher. | AppImage |
 | [`ventoy`](packages/ventoy.nix) | Ventoy, a tool to create bootable USB drives for ISO/WIM/IMG/VHD(x)/EFI files. Provides `ventoy` (CLI), `ventoy-web` (web UI) and `ventoy-gui` (GTK3 GUI). | Upstream release tarball, patched except the GTK3 binary |
+| [`xdm-app`](packages/xdm-app.nix) | Xtreme Download Manager (XDM 9), a download accelerator and video downloader. Browsers talk to it over loopback HTTP, not native messaging. | Official `.deb`, run in an FHS env |
 | [`yapfast`](packages/yapfast.nix) | Yapfast, a native Discord/Matrix client that stays light on memory. Tracks upstream nightlies (GitHub prereleases), not the older stable release. | Official Arch `.pkg.tar.zst`, run in an FHS env |
 
 ## Modules
