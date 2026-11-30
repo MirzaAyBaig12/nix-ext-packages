@@ -110,7 +110,7 @@ buildFHSEnv {
     cat > $out/share/applications/xdm-app.desktop <<EOF
     [Desktop Entry]
     Type=Application
-    Name=Xtreme Download Manager - XDM
+    Name=Xtreme Download Manager
     GenericName=Download Manager
     Comment=Download accelerator and video downloader
     Exec=$out/bin/xtreme-download-manager %U
