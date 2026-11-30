@@ -40,7 +40,7 @@
         prospect-mail = pkgs.callPackage ./packages/prospect-mail.nix { };
         prism-download-manager = pkgs.callPackage ./packages/prism-download-manager.nix { };
         yapfast = pkgs.callPackage ./packages/yapfast.nix { };
-        xdm-app = pkgs.callPackage ./packages/xdm-app.nix { };
+        xtreme-download-manager = pkgs.callPackage ./packages/xdm.nix { };
       };
 
       # `pkgs.browser-ext-sync`: declarative Web Store extensions for Helium +
@@ -56,7 +56,7 @@
         ladybird = final.callPackage ./packages/ladybird.nix { };
         prospect-mail = final.callPackage ./packages/prospect-mail.nix { };
         prism-download-manager = final.callPackage ./packages/prism-download-manager.nix { };
-        xdm-app = final.callPackage ./packages/xdm-app.nix { };
+        xtreme-download-manager = final.callPackage ./packages/xdm.nix { };
         ungoogled-chromium-base = prev.ungoogled-chromium;
       };
 

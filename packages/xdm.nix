@@ -26,7 +26,7 @@
 }:
 
 let
-  pname = "xdm-app";
+  pname = "xtreme-download-manager";
   version = "9.0.12";
 
   src = fetchurl {
@@ -94,7 +94,7 @@ buildFHSEnv {
       xdg-utils
     ];
 
-  runScript = writeShellScript "xdm-app-run" ''
+  runScript = writeShellScript "xtreme-download-manager-run" ''
     # GTK file dialogs abort without the gtk3 / desktop gsettings schemas
     export XDG_DATA_DIRS="${gtk3}/share/gsettings-schemas/${gtk3.name}:${gsettings-desktop-schemas}/share/gsettings-schemas/${gsettings-desktop-schemas.name}:/usr/share:''${XDG_DATA_DIRS:-}"
     # Keep the deb's layout so the jpackage launcher finds its runtime and app archive.
@@ -113,7 +113,7 @@ buildFHSEnv {
     Name=Xtreme Download Manager - XDM
     GenericName=Download Manager
     Comment=Download accelerator and video downloader
-    Exec=$out/bin/xdm-app %U
+    Exec=$out/bin/xtreme-download-manager %U
     Icon=xdm-app
     Terminal=false
     Categories=Network;FileTransfer;
@@ -132,6 +132,6 @@ buildFHSEnv {
     license = lib.licenses.gpl3Only;
     sourceProvenance = [ lib.sourceTypes.binaryNativeCode ];
     platforms = [ "x86_64-linux" ];
-    mainProgram = "xdm-app";
+    mainProgram = "xtreme-download-manager";
   };
 }
