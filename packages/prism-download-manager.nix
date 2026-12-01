@@ -24,6 +24,7 @@
   dpkg,
   buildFHSEnv,
   writeShellScript,
+  writeTextDir,
   gtk3,
   gsettings-desktop-schemas,
 }:
@@ -62,6 +63,22 @@ let
       runHook postInstall
     '';
   };
+
+  # Firefox/Zen native messaging manifest for the browser extension. Keep it out
+  # of the package output: it only makes sense for browsers that have the Prism
+  # extension forced on, so the browser module opts in with
+  #   nativeMessagingHosts = [ pkgs.prism-download-manager.nativeMessagingHost ];
+  # The layout (<root>/lib/mozilla/native-messaging-hosts/*.json) is what
+  # nixpkgs' wrapFirefox symlinks from.
+  nativeMessagingHost = writeTextDir "lib/mozilla/native-messaging-hosts/dev.prism.host.json" (
+    builtins.toJSON {
+      name = "dev.prism.host";
+      description = "Prism Download Manager native messaging host";
+      path = "${unwrapped}/usr/bin/prism-native-host";
+      type = "stdio";
+      allowed_extensions = [ "prism@prismdl.site" ];
+    }
+  );
 in
 buildFHSEnv {
   inherit pname version;
@@ -133,7 +150,7 @@ buildFHSEnv {
     EOF
   '';
 
-  passthru = { inherit unwrapped; };
+  passthru = { inherit unwrapped nativeMessagingHost; };
 
   meta = {
     description = "Fast multi-connection download manager with browser integration";
