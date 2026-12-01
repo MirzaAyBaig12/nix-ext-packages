@@ -55,6 +55,7 @@
         ladybird = final.callPackage ./packages/ladybird.nix { };
         prospect-mail = final.callPackage ./packages/prospect-mail.nix { };
         prism-download-manager = final.callPackage ./packages/prism-download-manager.nix { };
+        prismNativeHost = final.prism-download-manager.nativeMessagingHost;
         ungoogled-chromium-base = prev.ungoogled-chromium;
       };
 
