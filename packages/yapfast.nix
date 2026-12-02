@@ -5,11 +5,12 @@
   paths it was built against, including the Wayland/X11/GPU libraries it
   dlopens at runtime.
 
-  Upstream publishes nightlies as GitHub *prereleases*. `/releases/latest` only
-  returns the older stable release, so scripts/update.sh tracks the newest
-  prerelease for this package (see the marker below). The tag is
-  `v0.5.0-nightly.YYYYMMDD.N`, while the asset's Arch pkgver drops the dash
-  (`0.5.0nightly.YYYYMMDD.N`); keep both `version` and `pkgver` as plain strings.
+  Upstream publishes nightlies as GitHub prereleases and occasionally cuts a
+  stable release. scripts/update.sh tracks whichever (stable or prerelease) was
+  published most recently (see the marker below); /releases/latest alone would
+  only return stable tags. The tag is `v0.5.0-nightly.YYYYMMDD.N`, while the
+  asset's Arch pkgver drops the dash (`0.5.0nightly.YYYYMMDD.N`); keep both
+  `version` and `pkgver` as plain strings.
 */
 # updater: prerelease
 {
@@ -50,12 +51,12 @@
 
 let
   pname = "yapfast";
-  version = "0.5.0-nightly.20261128.22";
-  pkgver = "0.5.0nightly.20261128.22";
+  version = "0.5.0";
+  pkgver = "0.5.0";
 
   src = fetchurl {
     url = "https://github.com/yapfast/yapfast/releases/download/v${version}/yapfast-${pkgver}-1-x86_64.pkg.tar.zst";
-    hash = "sha256-1scg8S9EPiGiLoCNoI99KGCSstDEC4qo+Q59FndwwMM=";
+    hash = "sha256-v5nislcsZbXZ+ggyP7BiDq6OYeq3876VZa6T1lS6BqE=";
   };
 
   # The Arch payload, untouched.

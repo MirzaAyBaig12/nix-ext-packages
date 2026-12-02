@@ -4,8 +4,9 @@
 # A package may have several versioned assets (url + hash pairs); all of them are
 # refreshed, as long as they point at the same repository.
 #
-# A `# updater: prerelease` line makes a package track the newest prerelease
-# from /releases; /releases/latest would only ever return the older stable one.
+# A `# updater: prerelease` line makes a package track the newest release
+# whether it is stable or a prerelease (upstream nightlies); /releases/latest
+# alone would never return the prereleases.
 # A `pkgver = "...";` line (used by Arch-style asset names) is synced with
 # `version` with dashes stripped, e.g. 0.5.0-nightly.X -> 0.5.0nightly.X.
 #
@@ -110,11 +111,13 @@ for file in packages/*.nix; do
   fi
 
   if grep -q '^# updater: prerelease' "$file"; then
-    # /releases/latest excludes prereleases (and drafts). Take the newest
-    # prerelease instead; never fall back to a stable tag for these packages.
+    # Track stable and prerelease tags alike and take whichever was published
+    # last. (/releases/latest hides prereleases, so list all releases instead.)
     tag=$(curl -fsSL ${GH_TOKEN:+-H "Authorization: Bearer $GH_TOKEN"} \
       "https://api.github.com/repos/$owner/$repo/releases?per_page=100" |
-      jq -r '[.[] | select(.prerelease == true and .draft == false) | .tag_name][0] // empty')
+      jq -r '[.[] | select(.draft == false)
+              | {tag: .tag_name, at: (.published_at // .created_at)}]
+             | sort_by(.at) | last | .tag // empty')
   else
     tag=$(curl -fsSL ${GH_TOKEN:+-H "Authorization: Bearer $GH_TOKEN"} \
       "https://api.github.com/repos/$owner/$repo/releases/latest" | jq -r .tag_name)
