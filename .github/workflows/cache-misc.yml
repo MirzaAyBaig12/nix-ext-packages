@@ -1,7 +1,6 @@
 name: Cache cpak
 
-# Builds cpak and pushes it to the nix-ext-packages cache. Lix and
-# nil are built together by cache-lix.yml and pushed to lix.cachix.org.
+# Builds cpak and pushes it to the nix-ext-packages cache.
 #
 # Like the other cache workflows it only does real work when something is new: every 15 minutes a
 # cheap check (no Nix, a `git ls-remote` call) looks at the latest cpak commit. If that exact revision
