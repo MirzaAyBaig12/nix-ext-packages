@@ -31,11 +31,11 @@
 
 let
   pname = "prism-download-manager";
-  version = "1.2.13";
+  version = "1.2.14";
 
   src = fetchurl {
     url = "https://github.com/FortoGraphy/prism-download-manager/releases/download/v${version}/Prism_${version}_amd64.deb";
-    hash = "sha256-ziDVSO1qKd0y6rjZLQT9BzdA0VfPwABhnLnfQkQ6H44=";
+    hash = "sha256-6qDtdnkK5SQsAN2pZu40UG28L6KsjPmd1SlOA0r6qDI=";
   };
 
   # The deb's payload, untouched.
