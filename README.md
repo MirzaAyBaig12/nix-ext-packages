@@ -142,6 +142,7 @@ the latest `nixos-unstable` and Lix `main`. So:
 | [`bibata-material-cursor`](packages/bibata-material-cursor.nix) | Bibata Material cursor themes (dark variants), a Material Design 3 take on Bibata. nixpkgs' `bibata-cursors` has no Material variants. | Prebuilt release tarball |
 | [`browser-ext-sync`](packages/browser-ext-sync.nix) | Script that installs Chrome Web Store extensions declaratively for Helium and ungoogled-chromium, which can't install them on their own. Also pins, prunes and installs uBlock Origin (MV2). Used by the `browser-extensions` module. | Shell script (nothing fetched) |
 | [`elixiroffice`](packages/elixiroffice.nix) | ElixirOffice, an open-source office suite with a Microsoft Office-style ribbon (desktop beta). Runs in an FHS env. | Official AppImage, run in an FHS env |
+| [`flacora`](packages/flacora.nix) | Flacora, downloads tracks in true FLAC from Tidal, Qobuz, Amazon Music and Deezer. Needs FFmpeg and a downloader extension (fetched by the app on first use). | Official AppImage, run in an FHS env |
 | [`hydra-launcher`](packages/hydra-launcher.nix) | Hydra, an open-source game launcher. | AppImage |
 | [`iloader`](packages/iloader.nix) | iloader, a user-friendly iOS sideloader (Tauri). Needs `services.usbmuxd.enable = true` for device access. | Official `.deb`, run in an FHS env |
 | [`ladybird`](packages/ladybird.nix) | Ladybird, an independent web browser with its own engine. | Official Fedora RPM, run in an FHS env |

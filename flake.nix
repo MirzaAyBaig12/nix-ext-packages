@@ -27,6 +27,7 @@
       packages.${system} = {
         sklauncher = pkgs.callPackage ./packages/sklauncher.nix { };
         hydra-launcher = pkgs.callPackage ./packages/hydra-launcher.nix { };
+        flacora = pkgs.callPackage ./packages/flacora.nix { };
         mocktail = pkgs.callPackage ./packages/mocktail.nix { };
         elixiroffice = pkgs.callPackage ./packages/elixiroffice.nix { };
         ventoy = pkgs.callPackage ./packages/ventoy.nix { };
@@ -51,6 +52,7 @@
       overlays.default = final: prev: {
         browser-ext-sync = final.callPackage ./packages/browser-ext-sync.nix { };
         elixiroffice = final.callPackage ./packages/elixiroffice.nix { };
+        flacora = final.callPackage ./packages/flacora.nix { };
         ladybird = final.callPackage ./packages/ladybird.nix { };
         prospect-mail = final.callPackage ./packages/prospect-mail.nix { };
         prism-download-manager = final.callPackage ./packages/prism-download-manager.nix { };
