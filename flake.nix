@@ -20,11 +20,17 @@
   outputs = { nixpkgs, fx-autoconfig, natsumi, ... }:
     let
       system = "x86_64-linux";
-      pkgs = nixpkgs.legacyPackages.${system};
+      # Antra is licensed under the Elastic License 2.0, which nixpkgs marks
+      # unfree; the consuming system already sets nixpkgs.config.allowUnfree.
+      pkgs = import nixpkgs {
+        inherit system;
+        config.allowUnfree = true;
+      };
       mkNatsumiModule = import ./modules/natsumi.nix { inherit fx-autoconfig natsumi; };
     in
     {
       packages.${system} = {
+        antra = pkgs.callPackage ./packages/antra.nix { };
         sklauncher = pkgs.callPackage ./packages/sklauncher.nix { };
         hydra-launcher = pkgs.callPackage ./packages/hydra-launcher.nix { };
         flacora = pkgs.callPackage ./packages/flacora.nix { };
@@ -50,6 +56,7 @@
       # later overlay that replaces `pkgs.ungoogled-chromium` with `.wrapped`
       # doesn't cause infinite recursion. Keep this overlay BEFORE such overrides.
       overlays.default = final: prev: {
+        antra = final.callPackage ./packages/antra.nix { };
         browser-ext-sync = final.callPackage ./packages/browser-ext-sync.nix { };
         elixiroffice = final.callPackage ./packages/elixiroffice.nix { };
         flacora = final.callPackage ./packages/flacora.nix { };

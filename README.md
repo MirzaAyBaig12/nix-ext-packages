@@ -139,6 +139,7 @@ the latest `nixos-unstable` and Lix `main`. So:
 
 | Package | Description | Packaged from |
 | --- | --- | --- |
+| [`antra`](packages/antra.nix) | Antra, a desktop music library builder that turns Spotify/YouTube Music/Apple Music/Amazon Music/Tidal/Qobuz/Deezer links into a tagged local FLAC/ALAC/AAC/MP3 library. Uses FFmpeg and yt-dlp from the FHS env. | Official AppImage, run in an FHS env |
 | [`bibata-material-cursor`](packages/bibata-material-cursor.nix) | Bibata Material cursor themes (dark variants), a Material Design 3 take on Bibata. nixpkgs' `bibata-cursors` has no Material variants. | Prebuilt release tarball |
 | [`browser-ext-sync`](packages/browser-ext-sync.nix) | Script that installs Chrome Web Store extensions declaratively for Helium and ungoogled-chromium, which can't install them on their own. Also pins, prunes and installs uBlock Origin (MV2). Used by the `browser-extensions` module. | Shell script (nothing fetched) |
 | [`elixiroffice`](packages/elixiroffice.nix) | ElixirOffice, an open-source office suite with a Microsoft Office-style ribbon (desktop beta). Runs in an FHS env. | Official AppImage, run in an FHS env |
