@@ -76,6 +76,36 @@ buildFHSEnv {
       libXext
       libglvnd
       vulkan-loader
+      # Flacora's "CloakBrowser" is a downloaded Chromium build, launched as a
+      # child process inside this env; these are the usual Chromium runtime libs.
+      glib
+      gtk3
+      gdk-pixbuf
+      pango
+      cairo
+      atk
+      at-spi2-atk
+      at-spi2-core
+      nss
+      nspr
+      alsa-lib
+      cups
+      dbus
+      expat
+      libdrm
+      libgbm
+      libxcomposite
+      libxdamage
+      libxrandr
+      libxshmfence
+      libxfixes
+      libxtst
+      libpulseaudio
+      libkrb5
+      libXScrnSaver
+      systemd
+      mesa
+      zlib
       # Flacora downloads helpers, and uses ffmpeg for post-processing.
       ffmpeg
       xdg-utils
@@ -89,6 +119,10 @@ buildFHSEnv {
     ];
 
   runScript = writeShellScript "flacora-run" ''
+    # The loader from nixpkgs only searches its own store paths by default, so
+    # Flacora's downloaded CloakBrowser (a plain FHS binary with no RPATH) can't
+    # find the libs staged in /usr/lib64 unless we point it there explicitly.
+    export LD_LIBRARY_PATH="/usr/lib64:/usr/lib:''${LD_LIBRARY_PATH:-}"
     export XDG_DATA_DIRS="${gtk3}/share/gsettings-schemas/${gtk3.name}:${gsettings-desktop-schemas}/share/gsettings-schemas/${gsettings-desktop-schemas.name}:/usr/share:''${XDG_DATA_DIRS:-}"
     exec ${unwrapped}/usr/bin/flacora "$@"
   '';
