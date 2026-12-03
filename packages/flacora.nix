@@ -52,7 +52,8 @@ let
     installPhase = ''
       runHook preInstall
       mkdir -p $out/usr/bin $out/share/icons/hicolor/1024x1024/apps
-      cp source/usr/bin/flacora $out/usr/bin/
+      # 7z drops the squashfs mode bits, so restore the executable bit.
+      install -Dm755 source/usr/bin/flacora $out/usr/bin/flacora
       cp source/flacora.png $out/share/icons/hicolor/1024x1024/apps/flacora.png
       runHook postInstall
     '';

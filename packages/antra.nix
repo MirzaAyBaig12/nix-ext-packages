@@ -54,6 +54,8 @@ let
       runHook preInstall
       mkdir -p $out
       cp -r source/usr $out/
+      # 7z drops the squashfs mode bits, so restore the executable bit.
+      chmod +x $out/usr/bin/Antra
       runHook postInstall
     '';
   };
