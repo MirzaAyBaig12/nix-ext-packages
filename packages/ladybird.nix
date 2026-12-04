@@ -25,11 +25,11 @@
 
 let
   pname = "ladybird";
-  version = "2026.48.2";
+  version = "2026.49.1";
 
   src = fetchurl {
     url = "https://rpm.ladybird.org/packages/ladybird-${version}-1.fc44.x86_64.rpm";
-    hash = "sha256-cN9W7TMwPqQwE3xH7b2UivjevkBAtdeilXhMH5Ppwz8=";
+    hash = "sha256-6nllB/F+7f/d0MSiWrARLrK2LLZfIoKteXAcSvlf91Y=";
   };
 
   # The RPM payload, untouched.
@@ -94,7 +94,7 @@ buildFHSEnv {
     ];
 
   runScript = writeShellScript "ladybird-run" ''
-    exec ${unwrapped}/opt/ladybird/bin/Ladybird "$@"
+    exec ${unwrapped}/opt/ladybird/bin/ladybird "$@"
   '';
 
   extraInstallCommands = ''
@@ -102,10 +102,12 @@ buildFHSEnv {
     cp -r ${unwrapped}/share/applications ${unwrapped}/share/icons \
       ${unwrapped}/share/metainfo $out/share/
 
-    # The shipped desktop file points at /opt/ladybird/bin/Ladybird; point its
-    # main Exec and the "New Window" action at the FHS wrapper instead.
+    # The shipped desktop file points at /opt/ladybird/bin/ladybird; point its
+    # main Exec and the "New Window" action at the FHS wrapper instead. Older
+    # RPMs used bin/Ladybird (capital L), so accept both spellings.
     substituteInPlace $out/share/applications/org.ladybird.Ladybird.desktop \
-      --replace-fail '/opt/ladybird/bin/Ladybird' "$out/bin/ladybird"
+      --replace '/opt/ladybird/bin/ladybird' "$out/bin/ladybird" \
+      --replace '/opt/ladybird/bin/Ladybird' "$out/bin/ladybird"
   '';
 
   passthru = { inherit unwrapped; };
