@@ -51,11 +51,11 @@
 
 let
   pname = "ventoy";
-  version = "1.1.18";
+  version = "1.1.19";
 
   src = fetchurl {
     url = "https://github.com/ventoy/Ventoy/releases/download/v${version}/ventoy-${version}-linux.tar.gz";
-    hash = "sha256-2G/53mPZTIuPH2sU0jxVr0uI6CB78ok4kIkqapexrVQ=";
+    hash = "sha256-fqp3X8Xsrvde6BtfDpjJdlYNuOHUAyGQ6o1wFE2h5Kk=";
   };
 
   runtimeTools = [
