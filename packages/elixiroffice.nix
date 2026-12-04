@@ -6,11 +6,11 @@
 
 let
   pname = "elixiroffice";
-  version = "0.9.5";
+  version = "0.9.6";
 
   src = fetchurl {
     url = "https://github.com/leag1234/ElixirOffice/releases/download/v${version}/ElixirOffice-${version}-x86_64.AppImage";
-    hash = "sha256-f/2oRTTdafZGFlRrFl+qgutWmtaHyc6IIOWI1LqEpFw=";
+    hash = "sha256-eFAmsx4WueuId0+oJYX79csRiQZOty2exTd3HbOWWeE=";
   };
 
   appimageContents = appimageTools.extract {
