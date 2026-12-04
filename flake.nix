@@ -33,6 +33,7 @@
         antra = pkgs.callPackage ./packages/antra.nix { };
         sklauncher = pkgs.callPackage ./packages/sklauncher.nix { };
         hydra-launcher = pkgs.callPackage ./packages/hydra-launcher.nix { };
+        hydra-rpc = pkgs.callPackage ./packages/hydra-rpc.nix { };
         flacora = pkgs.callPackage ./packages/flacora.nix { };
         mocktail = pkgs.callPackage ./packages/mocktail.nix { };
         elixiroffice = pkgs.callPackage ./packages/elixiroffice.nix { };

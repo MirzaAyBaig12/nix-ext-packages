@@ -145,6 +145,7 @@ the latest `nixos-unstable` and Lix `main`. So:
 | [`elixiroffice`](packages/elixiroffice.nix) | ElixirOffice, an open-source office suite with a Microsoft Office-style ribbon (desktop beta). Runs in an FHS env. | Official AppImage, run in an FHS env |
 | [`flacora`](packages/flacora.nix) | Flacora, downloads tracks in true FLAC from Tidal, Qobuz, Amazon Music and Deezer. Needs FFmpeg and a downloader extension (fetched by the app on first use). | Official AppImage, run in an FHS env |
 | [`hydra-launcher`](packages/hydra-launcher.nix) | Hydra, an open-source game launcher. | AppImage |
+| [`hydra-rpc`](packages/hydra-rpc.nix) | Discord Rich Presence for Hydra/Wine/UMU games via arRPC. Detects games Hydra launches and reports them to an arRPC-capable client such as Yapfast. | Single-file Python script from upstream |
 | [`iloader`](packages/iloader.nix) | iloader, a user-friendly iOS sideloader (Tauri). Needs `services.usbmuxd.enable = true` for device access. | Official `.deb`, run in an FHS env |
 | [`ladybird`](packages/ladybird.nix) | Ladybird, an independent web browser with its own engine. | Official Fedora RPM, run in an FHS env |
 | [`mocktail`](packages/mocktail.nix) | Mocktail, an Android Roblox compatibility runtime for Linux. | Official `.deb`, patched with `autoPatchelfHook` |
