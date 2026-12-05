@@ -17,7 +17,7 @@
     };
   };
 
-  outputs = { nixpkgs, fx-autoconfig, natsumi, ... }:
+  outputs = { self, nixpkgs, fx-autoconfig, natsumi, ... }:
     let
       system = "x86_64-linux";
       # Antra is licensed under the Elastic License 2.0, which nixpkgs marks
@@ -27,6 +27,7 @@
         config.allowUnfree = true;
       };
       mkNatsumiModule = import ./modules/natsumi.nix { inherit fx-autoconfig natsumi; };
+      mkHydraRpcModule = import ./modules/hydra-rpc.nix { inherit self; };
     in
     {
       packages.${system} = {
@@ -70,6 +71,9 @@
 
       nixosModules.natsumi = mkNatsumiModule { isHomeManager = false; };
       homeManagerModules.natsumi = mkNatsumiModule { isHomeManager = true; };
+
+      # programs.hydra-rpc (see modules/hydra-rpc.nix)
+      homeManagerModules.hydra-rpc = mkHydraRpcModule;
 
       # programs.{ungoogled-chromium,helium}.extensions (see modules/browser-extensions.nix)
       homeManagerModules.browser-extensions = ./modules/browser-extensions.nix;

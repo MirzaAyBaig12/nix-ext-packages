@@ -161,6 +161,7 @@ the latest `nixos-unstable` and Lix `main`. So:
 | --- | --- |
 | `nixosModules.natsumi` / `homeManagerModules.natsumi` | `programs.natsumi`: installs fx-autoconfig and the [Natsumi](https://github.com/greeeen-dev/natsumi-browser) theme into a Firefox-family browser (Firefox, LibreWolf, Floorp). Sources are pinned as flake inputs and auto-bumped. |
 | `homeManagerModules.browser-extensions` | `programs.ungoogled-chromium.extensions` and `programs.helium.extensions`: declarative Chrome Web Store extensions, built on `browser-ext-sync`. Doesn't install the browsers themselves. |
+| `homeManagerModules.hydra-rpc` | `programs.hydra-rpc`: installs and configures `hydra-rpc` as a user service, plus a declarative `config.json` (blocklist, per-game overrides, extra settings). |
 
 There's also an overlay (`overlays.default`) that adds `pkgs.browser-ext-sync`
 and `pkgs.ungoogled-chromium-base`.
