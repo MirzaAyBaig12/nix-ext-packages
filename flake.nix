@@ -45,7 +45,6 @@
         doubletake = pkgs.callPackage ./packages/doubletake.nix { };
         bibata-material-cursor = pkgs.callPackage ./packages/bibata-material-cursor.nix { };
         browser-ext-sync = pkgs.callPackage ./packages/browser-ext-sync.nix { };
-        prospect-mail = pkgs.callPackage ./packages/prospect-mail.nix { };
         prism-download-manager = pkgs.callPackage ./packages/prism-download-manager.nix { };
         yapfast = pkgs.callPackage ./packages/yapfast.nix { };
       };
@@ -63,7 +62,6 @@
         elixiroffice = final.callPackage ./packages/elixiroffice.nix { };
         flacora = final.callPackage ./packages/flacora.nix { };
         ladybird = final.callPackage ./packages/ladybird.nix { };
-        prospect-mail = final.callPackage ./packages/prospect-mail.nix { };
         prism-download-manager = final.callPackage ./packages/prism-download-manager.nix { };
         prismNativeHost = final.prism-download-manager.nativeMessagingHost;
         ungoogled-chromium-base = prev.ungoogled-chromium;
