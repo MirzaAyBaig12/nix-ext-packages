@@ -2,6 +2,8 @@
   lib,
   appimageTools,
   fetchurl,
+  gamemode,
+  mangohud,
 }:
 
 let
@@ -19,6 +21,13 @@ let
 in
 appimageTools.wrapType2 {
   inherit pname version src;
+
+  # Hydra's GameMode/MangoHud toggles run inside this FHS env and check for
+  # libgamemode*.so in `ldconfig -p`, `gamemoderun`, and `mangohud` on PATH.
+  extraPkgs = _pkgs: [
+    gamemode
+    mangohud
+  ];
 
   extraInstallCommands = ''
     install -Dm644 \
