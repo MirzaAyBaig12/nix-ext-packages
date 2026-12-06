@@ -13,6 +13,7 @@
   OpenIDEA has a self-updater ("Check for Updates"); it can't replace anything in the
   read-only store, so update this package instead.
 */
+# updater: newest
 {
   lib,
   stdenvNoCC,

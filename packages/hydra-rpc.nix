@@ -8,13 +8,12 @@
   repo: the .desktop/.service files assume /usr/local/bin, and Home Manager
   provides the user unit instead.
 
-  Upstream has no tagged releases, so scripts/update.sh skips this file. Bump
-  `rev`, `version` and `hash` by hand:
-
-    rev=$(git ls-remote https://github.com/skypetroller/hydra-rpc HEAD | cut -f1)
-    curl -fsSL "https://raw.githubusercontent.com/skypetroller/hydra-rpc/$rev/hydra-rpc" -o /tmp/hydra-rpc
-    grep '^SCRIPT_VERSION' /tmp/hydra-rpc
-    nix hash file --type sha256 --sri /tmp/hydra-rpc
+  Upstream publishes GitHub releases (v1.2.x) with a `hydra-rpc` asset, which is
+  byte-identical to the file at the tag. scripts/update.sh bumps `version` and
+  `hash` automatically, so keep:
+    - `version = "x.y.z";` as a plain string in the `let` below
+    - the `url` pointing at .../releases/download/v${version}/hydra-rpc
+    - `hash = "...";` right next to the url
 
   `--update` is intentionally left alone: it rewrites the running script in
   place, which is impossible (and wrong) for a Nix store path. Update through
@@ -28,12 +27,15 @@
   makeWrapper,
 }:
 
-stdenv.mkDerivation (finalAttrs: {
-  pname = "hydra-rpc";
+let
   version = "1.2.4";
+in
+stdenv.mkDerivation {
+  pname = "hydra-rpc";
+  inherit version;
 
   src = fetchurl {
-    url = "https://raw.githubusercontent.com/skypetroller/hydra-rpc/6f913f85dc3b49386c75e9a7607121b9a332202f/hydra-rpc";
+    url = "https://github.com/skypetroller/hydra-rpc/releases/download/v${version}/hydra-rpc";
     hash = "sha256-v9sV5nYN8V9GGQsXrCMEfEq3V09Y+z+wMP/jNO4iGaw=";
   };
 
@@ -56,4 +58,4 @@ stdenv.mkDerivation (finalAttrs: {
     platforms = [ "x86_64-linux" ];
     mainProgram = "hydra-rpc";
   };
-})
+}

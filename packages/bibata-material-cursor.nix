@@ -9,6 +9,7 @@
     - `url = "https://github.com/<owner>/<repo>/releases/download/v${version}/..."`
     - `hash = "...";` right next to the url
 */
+# updater: newest
 {
   lib,
   stdenvNoCC,

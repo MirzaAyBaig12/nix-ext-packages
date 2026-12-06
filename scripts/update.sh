@@ -7,6 +7,13 @@
 # A `# updater: prerelease` line makes a package track the newest release
 # whether it is stable or a prerelease (upstream nightlies); /releases/latest
 # alone would never return the prereleases.
+# A `# updater: newest` line makes a package track the highest version, where a
+# prerelease (-rc1, -nightly.DATE) only wins if its base version is newer than
+# the latest stable (0.1.58-nightly beats 0.1.57, but 0.1.58 beats 0.1.58-nightly).
+# Unlike `prerelease` this compares versions, not publish dates, so a late stable
+# patch for an older line never downgrades. A release whose assets aren't
+# downloadable yet (nightly published before upload finished) is skipped until
+# the next run.
 # A `pkgver = "...";` line (used by Arch-style asset names) is synced with
 # `version` with dashes stripped, e.g. 0.5.0-nightly.X -> 0.5.0nightly.X.
 #
@@ -15,6 +22,26 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 re='github\.com/([^/]+)/([^/]+)/releases/download/([^$]*)\$\{version\}'
+
+# jq program for `# updater: newest` (takes --arg p <tag prefix>): pick the
+# highest version by semver-style precedence among non-draft releases. Sort key is
+# [major, minor, patch, extra, stable?(1)/pre?(0), prerelease ids...], so a
+# prerelease sorts below its own base version but above older stables.
+read -r -d '' NEWEST_JQ <<'JQ' || true
+def key($t):
+  ($t | ltrimstr($p)) as $v
+  | ($v | capture("^(?<base>[0-9]+(\\.[0-9]+)*)(?<rest>.*)$")) as $m
+  | ((($m.base | split(".") | map(tonumber)) + [0,0,0,0]) | .[0:4]) as $b
+  | if ($m.rest | startswith("-"))
+    then $b + [0] + ($m.rest[1:] | split("[.-]"; null)
+                     | map(if test("^[0-9]+$") then tonumber else . end))
+    else $b + [1] end;
+[ .[]
+  | select(.draft == false)
+  | select(.tag_name | ltrimstr($p) | test("^[0-9]+(\\.[0-9]+)*"))
+  | {tag: .tag_name, k: key(.tag_name)} ]
+| max_by(.k) | .tag // empty
+JQ
 
 commit_bump() {
   [[ -n ${CI:-} ]] || return 0
@@ -110,7 +137,13 @@ for file in packages/*.nix; do
     continue
   fi
 
-  if grep -q '^# updater: prerelease' "$file"; then
+  newest_mode=""
+  if grep -q '^# updater: newest' "$file"; then
+    newest_mode=1
+    tag=$(curl -fsSL ${GH_TOKEN:+-H "Authorization: Bearer $GH_TOKEN"} \
+      "https://api.github.com/repos/$owner/$repo/releases?per_page=100" |
+      jq -r --arg p "$prefix" "$NEWEST_JQ")
+  elif grep -q '^# updater: prerelease' "$file"; then
     # Track stable and prerelease tags alike and take whichever was published
     # last. (/releases/latest hides prereleases, so list all releases instead.)
     tag=$(curl -fsSL ${GH_TOKEN:+-H "Authorization: Bearer $GH_TOKEN"} \
@@ -137,6 +170,24 @@ for file in packages/*.nix; do
   if grep -q '^\s*pkgver = "' "$file"; then
     old_pkgver=$(grep -oP '^\s*pkgver = "\K[^"]+' "$file" | head -1)
     new_pkgver=${new//-/}
+  fi
+
+  # Nightlies are often published before their assets finish uploading. nix store
+  # prefetch-file would fail and abort the whole run, so check first (a 1-byte
+  # range request, since HEAD can be refused by the asset CDN) and retry later.
+  if [[ -n $newest_mode ]]; then
+    missing=""
+    while IFS= read -r url; do
+      [[ $url =~ $re ]] || continue
+      [[ ${BASH_REMATCH[1]} == "$owner" && ${BASH_REMATCH[2]} == "$repo" ]] || continue
+      chk=${url//'${version}'/$new}
+      [[ -n $old_pkgver ]] && chk=${chk//'${pkgver}'/$new_pkgver}
+      curl -fsSL -r 0-0 -o /dev/null "$chk" || missing=$chk
+    done <<<"$urls"
+    if [[ -n $missing ]]; then
+      echo "[$name] $new is published but $missing isn't downloadable yet, skipping"
+      continue
+    fi
   fi
 
   # Update every versioned asset from this repo and the hash that follows it.
