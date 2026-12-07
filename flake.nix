@@ -28,6 +28,7 @@
       };
       mkNatsumiModule = import ./modules/natsumi.nix { inherit fx-autoconfig natsumi; };
       mkHydraRpcModule = import ./modules/hydra-rpc.nix { inherit self; };
+      mkNixRpcModule = import ./modules/nix-rpc.nix { inherit self; };
     in
     {
       packages.${system} = {
@@ -35,6 +36,7 @@
         sklauncher = pkgs.callPackage ./packages/sklauncher.nix { };
         hydra-launcher = pkgs.callPackage ./packages/hydra-launcher.nix { };
         hydra-rpc = pkgs.callPackage ./packages/hydra-rpc.nix { };
+        nix-rpc = pkgs.callPackage ./packages/nix-rpc.nix { };
         flacora = pkgs.callPackage ./packages/flacora.nix { };
         mocktail = pkgs.callPackage ./packages/mocktail.nix { };
         elixiroffice = pkgs.callPackage ./packages/elixiroffice.nix { };
@@ -72,6 +74,9 @@
 
       # programs.hydra-rpc (see modules/hydra-rpc.nix)
       homeManagerModules.hydra-rpc = mkHydraRpcModule;
+
+      # programs.nix-rpc: idle NixOS Discord presence fallback.
+      homeManagerModules.nix-rpc = mkNixRpcModule;
 
       # programs.{ungoogled-chromium,helium}.extensions (see modules/browser-extensions.nix)
       homeManagerModules.browser-extensions = ./modules/browser-extensions.nix;

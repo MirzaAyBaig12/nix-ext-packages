@@ -31,6 +31,27 @@ environment.systemPackages = [
 
 Or just try one: `nix run github:MirzaAyBaig12/nix-ext-packages#openidea`
 
+### NixOS Discord Rich Presence
+
+Add `nix-ext-packages.homeManagerModules.nix-rpc` to your Home Manager modules,
+then enable the fallback with your Discord application's ID:
+
+```nix
+programs.nix-rpc = {
+  enable = true;
+  clientId = "YOUR_DISCORD_APPLICATION_ID";
+  # Set this if /etc/machine-id was not created on the original install.
+  # installationDate = "2024-04-15";
+};
+```
+
+Create a Discord application named **NixOS** and upload any icon you want in
+Discord's Developer Portal. The package leaves the activity image unset. It
+uses `/etc/machine-id`'s modification date as the installation start by default;
+`installationDate` can override it in ISO date or timestamp format. The fallback
+clears its activity while another process has an active Discord IPC connection,
+then restores it when that client disconnects.
+
 ### Spotify → DAP
 
 Now lives in its own repo: [music2dap](https://github.com/MirzaAyBaig12/music2dap).
@@ -146,6 +167,7 @@ the latest `nixos-unstable` and Lix `main`. So:
 | [`flacora`](packages/flacora.nix) | Flacora, downloads tracks in true FLAC from Tidal, Qobuz, Amazon Music and Deezer. Needs FFmpeg and a downloader extension (fetched by the app on first use). | Official AppImage, run in an FHS env |
 | [`hydra-launcher`](packages/hydra-launcher.nix) | Hydra, an open-source game launcher. | AppImage |
 | [`hydra-rpc`](packages/hydra-rpc.nix) | Discord Rich Presence for Hydra/Wine/UMU games via arRPC. Detects games Hydra launches and reports them to an arRPC-capable client such as Yapfast. | Single-file Python script from upstream |
+| [`nix-rpc`](packages/nix-rpc.nix) | NixOS Discord Rich Presence fallback, showing an installation age timer only while no other RPC client is connected. | Small Python IPC client |
 | [`iloader`](packages/iloader.nix) | iloader, a user-friendly iOS sideloader (Tauri). Needs `services.usbmuxd.enable = true` for device access. | Official `.deb`, run in an FHS env |
 | [`ladybird`](packages/ladybird.nix) | Ladybird, an independent web browser with its own engine. | Official Fedora RPM, run in an FHS env |
 | [`mocktail`](packages/mocktail.nix) | Mocktail, an Android Roblox compatibility runtime for Linux. | Official `.deb`, patched with `autoPatchelfHook` |
@@ -162,6 +184,7 @@ the latest `nixos-unstable` and Lix `main`. So:
 | `nixosModules.natsumi` / `homeManagerModules.natsumi` | `programs.natsumi`: installs fx-autoconfig and the [Natsumi](https://github.com/greeeen-dev/natsumi-browser) theme into a Firefox-family browser (Firefox, LibreWolf, Floorp). Sources are pinned as flake inputs and auto-bumped. |
 | `homeManagerModules.browser-extensions` | `programs.ungoogled-chromium.extensions` and `programs.helium.extensions`: declarative Chrome Web Store extensions, built on `browser-ext-sync`. Doesn't install the browsers themselves. |
 | `homeManagerModules.hydra-rpc` | `programs.hydra-rpc`: installs and configures `hydra-rpc` as a user service, plus a declarative `config.json` (blocklist, per-game overrides, extra settings). |
+| `homeManagerModules.nix-rpc` | `programs.nix-rpc`: runs a Discord Rich Presence fallback in the graphical session, with a configurable application ID and installation date. |
 
 There's also an overlay (`overlays.default`) that adds `pkgs.browser-ext-sync`
 and `pkgs.ungoogled-chromium-base`.
