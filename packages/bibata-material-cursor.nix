@@ -17,7 +17,7 @@
 }:
 
 let
-  version = "1.6.0-rc2";
+  version = "1.6.0";
 in
 stdenvNoCC.mkDerivation {
   pname = "bibata-material-cursor";
@@ -25,7 +25,7 @@ stdenvNoCC.mkDerivation {
 
   src = fetchurl {
     url = "https://github.com/SakibShahariar/material-bibata-cursor/releases/download/v${version}/bibata-material-dark-v${version}.tar.gz";
-    hash = "sha256-4M7E+FeAao2f/j2Gu7Fo7d9D1uQFEkrIWop+oAXhFmw=";
+    hash = "sha256-sstRp+eP7tEgGFxTEek7ZmW1y35QN441Uku6OeB6HsM=";
   };
 
   dontBuild = true;
