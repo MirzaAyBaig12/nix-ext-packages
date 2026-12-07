@@ -48,9 +48,9 @@ programs.nix-rpc = {
 Create a Discord application named **NixOS** and upload any icon you want in
 Discord's Developer Portal. The package leaves the activity image unset. It
 uses `/etc/machine-id`'s modification date as the installation start by default;
-`installationDate` can override it in ISO date or timestamp format. The fallback
-clears its activity while another process has an active Discord IPC connection,
-then restores it when that client disconnects.
+`installationDate` can override it in ISO date or timestamp format. The Home
+Manager service clears its activity and disconnects while another process has an
+active Discord IPC connection, then reconnects when that client disconnects.
 
 ### Spotify → DAP
 

@@ -1,6 +1,7 @@
 {
   stdenvNoCC,
   python3,
+  iproute2,
   makeWrapper,
 }:
 
@@ -16,7 +17,8 @@ stdenvNoCC.mkDerivation {
     runHook preInstall
     install -Dm644 $src $out/share/nix-rpc/nix-rpc.py
     makeWrapper ${python3}/bin/python3 $out/bin/nix-rpc \
-      --add-flags $out/share/nix-rpc/nix-rpc.py
+      --add-flags $out/share/nix-rpc/nix-rpc.py \
+      --prefix PATH : ${iproute2}/bin
     runHook postInstall
   '';
 

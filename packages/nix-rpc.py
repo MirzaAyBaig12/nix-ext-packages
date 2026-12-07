@@ -3,9 +3,11 @@
 
 import json
 import os
+import re
 import signal
 import socket
 import struct
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -31,43 +33,42 @@ def ipc_socket():
 
 
 def other_rpc_connected(own_pid):
-    """Look for established client ends of Discord IPC sockets in /proc."""
+    """Find peer processes connected to the Discord IPC listening socket."""
     try:
-        rows = Path("/proc/net/unix").read_text().splitlines()[1:]
-    except OSError:
+        result = subprocess.run(
+            ["ss", "-xapnH", "-O"],
+            check=True,
+            capture_output=True,
+            text=True,
+            timeout=2,
+        )
+    except (OSError, subprocess.SubprocessError):
         return False
-    listener_inodes = set()
-    client_inodes = set()
-    for row in rows:
-        fields = row.split()
-        # Columns are Num, RefCount, Protocol, Flags, Type, St, Inode, Path.
-        if len(fields) < 8 or fields[4] != "0001" or "discord-ipc-" not in fields[7]:
-            continue
-        if fields[5] == "01":
-            listener_inodes.add(fields[6])
-        elif fields[5] == "03":
-            client_inodes.add(fields[6])
-    if not client_inodes:
+
+    # ss prints an ESTAB server-side row with the Discord socket path as its
+    # local address and the connecting app's socket inode as its peer inode.
+    peer_inodes = set()
+    for line in result.stdout.splitlines():
+        fields = line.split()
+        if (
+            len(fields) >= 8
+            and fields[1] == "ESTAB"
+            and "discord-ipc-" in fields[4]
+            and fields[7].isdigit()
+            and fields[7] != "0"
+        ):
+            peer_inodes.add(fields[7])
+    if not peer_inodes:
         return False
-    server_pids = set()
+
     for proc in Path("/proc").iterdir():
-        if not proc.name.isdigit():
+        if not proc.name.isdigit() or int(proc.name) == own_pid:
             continue
         try:
             for fd in (proc / "fd").iterdir():
                 target = os.readlink(fd)
-                if target.startswith("socket:[") and target[8:-1] in listener_inodes:
-                    server_pids.add(int(proc.name))
-                    break
-        except (FileNotFoundError, PermissionError, ProcessLookupError):
-            continue
-    for proc in Path("/proc").iterdir():
-        if not proc.name.isdigit() or int(proc.name) == own_pid or int(proc.name) in server_pids:
-            continue
-        try:
-            for fd in (proc / "fd").iterdir():
-                target = os.readlink(fd)
-                if target.startswith("socket:[") and target[8:-1] in client_inodes:
+                match = re.fullmatch(r"socket:\[(\d+)\]", target)
+                if match and match.group(1) in peer_inodes:
                     return True
         except (FileNotFoundError, PermissionError, ProcessLookupError):
             continue
@@ -146,11 +147,17 @@ def main():
                 client = None
                 active = False
             else:
-                if client is None:
-                    client = DiscordIPC(path, client_id)
-                    active = False
                 present = not other_rpc_connected(os.getpid())
-                if present != active:
+                if not present:
+                    if client is not None:
+                        if active:
+                            client.activity(None)
+                        client.close()
+                    client = None
+                    active = False
+                elif client is None:
+                    client = DiscordIPC(path, client_id)
+                if present and not active:
                     client.activity(activity if present else None)
                     active = present
         except (OSError, ValueError, json.JSONDecodeError):
