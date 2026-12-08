@@ -44,6 +44,7 @@
         openidea = pkgs.callPackage ./packages/openidea.nix { };
         iloader = pkgs.callPackage ./packages/iloader.nix { };
         ladybird = pkgs.callPackage ./packages/ladybird.nix { };
+        lsm-installer = pkgs.callPackage ./packages/lsm-installer.nix { };
         doubletake = pkgs.callPackage ./packages/doubletake.nix { };
         bibata-material-cursor = pkgs.callPackage ./packages/bibata-material-cursor.nix { };
         browser-ext-sync = pkgs.callPackage ./packages/browser-ext-sync.nix { };
@@ -65,6 +66,7 @@
         elixiroffice = final.callPackage ./packages/elixiroffice.nix { };
         flacora = final.callPackage ./packages/flacora.nix { };
         ladybird = final.callPackage ./packages/ladybird.nix { };
+        lsm-installer = final.callPackage ./packages/lsm-installer.nix { };
         prism-download-manager = final.callPackage ./packages/prism-download-manager.nix { };
         prismNativeHost = final.prism-download-manager.nativeMessagingHost;
         ungoogled-chromium-base = prev.ungoogled-chromium;
