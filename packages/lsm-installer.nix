@@ -31,6 +31,7 @@
   symlinkJoin,
   runtimeShell,
   cacert,
+  qt6,
 }:
 
 let
@@ -174,12 +175,24 @@ let
     export PKG_CONFIG_PATH=/usr/lib64/pkgconfig:/usr/lib/pkgconfig:/usr/share/pkgconfig''${PKG_CONFIG_PATH:+:}''${PKG_CONFIG_PATH:-}
   '';
 
+  # buildFHSEnv only links bin/include/lib/lib64/libexec/sbin/share into /usr,
+  # but Qt6's CMake targets list ${prefix}/mkspecs/linux-g++ as an include dir
+  # (it must exist or CMake's generate step fails). Merge qtbase's mkspecs
+  # (out + dev) into /usr/mkspecs.
+  lsmExtraBuildCommands = ''
+    mkdir -p $out/usr/mkspecs
+    for d in ${qt6.qtbase.dev}/mkspecs ${qt6.qtbase}/mkspecs; do
+      cp -rsn "$d"/. $out/usr/mkspecs/
+    done
+  '';
+
   # FHS env that runs the upstream installer unmodified.
   installerFhs = buildFHSEnv {
     name = "lsm-installer";
     inherit pname version;
 
     targetPkgs = lsmTargetPkgs;
+    extraBuildCommands = lsmExtraBuildCommands;
     profile = commonProfile;
 
     # HOME/XDG_RUNTIME_DIR/DISPLAY/WAYLAND_DISPLAY are passed through by
@@ -204,6 +217,7 @@ let
     inherit version;
     pname = name;
     targetPkgs = lsmTargetPkgs;
+    extraBuildCommands = lsmExtraBuildCommands;
     profile = commonProfile;
     runScript = writeShellScript "${name}-run" ''
       target="$HOME/.local/bin/${localBin}"
@@ -255,6 +269,7 @@ symlinkJoin {
   passthru = {
     inherit src installerFhs lsm lsmd lsmManager;
     targetPkgs = lsmTargetPkgs;
+    extraBuildCommands = lsmExtraBuildCommands;
   };
 
   meta = {
