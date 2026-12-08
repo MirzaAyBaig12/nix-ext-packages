@@ -45,8 +45,9 @@ let
     hash = "sha256-U6OX2CRnaGG0GacSrN9bkyTa4mzGT0FgwLqkfyrHFr0=";
   };
 
-  # The upstream installer, unmodified (pinned to the same rev as src).
+  # The upstream scripts, unmodified (pinned to the same rev as src).
   installScript = "${src}/install.sh";
+  installReimsScript = "${src}/packaging/linux/install-reims.sh";
 
   # Shared target packages: everything install.sh checks for, plus what
   # build-user.sh / the built binaries need at build and run time.
@@ -68,6 +69,66 @@ let
       mtools # mcopy
       libarchive # bsdtar
       xorriso
+      unzip
+
+      # --- build deps for packaging/linux/install-reims.sh (reims-vgpu runtime) ---
+      # install-reims.sh clones steelbrain/reims-vgpu and runs its
+      # scripts/install-ctl.sh which builds reims-ctl (Rust/cargo) and a custom
+      # QEMU. These cover the packages it expects on Arch/Ubuntu.
+      rustc
+      cargo
+      rustup
+      clang
+      llvmPackages.lld
+      llvmPackages.libclang.lib
+      rustPlatform.bindgenHook
+      python3
+      python3Packages.sphinx
+      python3Packages.sphinx-rtd-theme
+      meson
+      flex
+      bison
+      glib.dev
+      pixman
+      SDL2
+      SDL2_image
+      gtk3.dev
+      libepoxy.dev
+      virglrenderer
+      mesa
+      libaio
+      libcap_ng
+      libseccomp
+      libslirp.dev
+      cyrus_sasl.dev
+      rdma-core
+      numactl
+      libiscsi
+      liburing
+      libssh
+      curl.dev
+      libusb1.dev
+      libpulseaudio
+      pipewire.dev
+      alsa-lib.dev
+      libjack2
+      gtk3
+      libepoxy
+      libslirp
+      libpng
+      libjpeg
+      libtasn1
+      snappy
+      lzo
+      keyutils
+      libgbm
+      libdrm.dev
+      vulkan-headers
+      spice-protocol
+      dtc
+      socat
+      libffi.dev
+      pcre2.dev
 
       # Qt6 (dev outputs provide headers and pkg-config .pc files that
       # install.sh and cmake look for). Declarative/webchannel/positioning/
@@ -211,6 +272,63 @@ let
     };
   };
 
+  # Installs the reims-vgpu runtime (reims-ctl + custom QEMU + GPU libs) that
+  # LSM needs to boot macOS. This is the upstream packaging/linux/install-reims.sh
+  # run unmodified in the same FHS env. It clones/builds steelbrain/reims-vgpu
+  # under $HOME/reims-vgpu (or $LSM_REIMS_SRC) and installs into $LSM_ROOT.
+  installReimsFhs = buildFHSEnv {
+    name = "reims-installer";
+    inherit version;
+    pname = "reims-installer";
+    targetPkgs = lsmTargetPkgs;
+    extraBuildCommands = lsmExtraBuildCommands;
+    profile = commonProfile;
+    runScript = writeShellScript "reims-installer-run" ''
+      # Skip host-modifying checks (modprobe/usermod/udev/sysctl) which can't be
+      # done from inside the FHS env on NixOS; the user manages these via NixOS.
+      export REIMS_INSTALL_SKIP_HOST_CHECKS="''${REIMS_INSTALL_SKIP_HOST_CHECKS:-1}"
+
+      # Upstream install-ctl.sh detects distro package managers and may try to
+      # sudo-apt/dnf/pacman install "missing" deps. Inside this FHS env the deps
+      # are already provided by Nix, but dpkg/rpm/pacman are not the system of
+      # record, so provide query shims that report packages present. This does not
+      # modify the upstream scripts; it only adapts the environment.
+      shimdir="$(mktemp -d "''${TMPDIR:-/tmp}/reims-shims.XXXXXX")"
+      cat > "$shimdir/dpkg-query" <<'SH'
+#!/bin/sh
+# Pretend queried packages are installed so upstream doesn't try apt-get.
+exit 0
+SH
+      cat > "$shimdir/rpm" <<'SH'
+#!/bin/sh
+# Pretend queried packages are installed so upstream doesn't try dnf.
+exit 0
+SH
+      cat > "$shimdir/pacman" <<'SH'
+#!/bin/sh
+# Pretend queried packages are installed so upstream doesn't try pacman.
+# pacman -Qq/-Qqg are used as presence checks; return success.
+exit 0
+SH
+      cat > "$shimdir/sudo" <<'SH'
+#!/bin/sh
+# No privileged host mutations inside the FHS env; run the command directly.
+exec "$@"
+SH
+      chmod +x "$shimdir/dpkg-query" "$shimdir/rpm" "$shimdir/pacman" "$shimdir/sudo"
+      export PATH="$shimdir:$PATH"
+
+      exec ${runtimeShell} ${installReimsScript} "$@"
+    '';
+    meta = {
+      description = "Install reims-vgpu runtime required by Linux Subsystem for macOS";
+      homepage = "https://github.com/Long0823-1/Linux-Subsystem-for-macOS";
+      license = lib.licenses.asl20;
+      platforms = [ "x86_64-linux" ];
+      mainProgram = "reims-installer";
+    };
+  };
+
   # FHS wrapper to run a binary installed by the script into ~/.local/bin.
   mkLocalBinWrapper = name: localBin: buildFHSEnv {
     name = name;
@@ -254,7 +372,7 @@ in
 symlinkJoin {
   name = "${pname}-${version}";
   inherit pname version;
-  paths = [ installerFhs lsm lsmd lsmManager ];
+  paths = [ installerFhs installReimsFhs lsm lsmd lsmManager ];
 
   postBuild = ''
     mkdir -p $out/share/applications
@@ -267,7 +385,7 @@ symlinkJoin {
   '';
 
   passthru = {
-    inherit src installerFhs lsm lsmd lsmManager;
+    inherit src installerFhs installReimsFhs lsm lsmd lsmManager;
     targetPkgs = lsmTargetPkgs;
     extraBuildCommands = lsmExtraBuildCommands;
   };

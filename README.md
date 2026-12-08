@@ -171,6 +171,7 @@ the latest `nixos-unstable` and Lix `main`. So:
 | [`iloader`](packages/iloader.nix) | iloader, a user-friendly iOS sideloader (Tauri). Needs `services.usbmuxd.enable = true` for device access. | Official `.deb`, run in an FHS env |
 | [`ladybird`](packages/ladybird.nix) | Ladybird, an independent web browser with its own engine. | Official Fedora RPM, run in an FHS env |
 | [`lsm-installer`](packages/lsm-installer.nix) | Installer/launcher wrappers for Linux Subsystem for macOS (LSM). Runs upstream `install.sh` unmodified in an FHS env (no Nix rebuild of LSM); also provides `lsm`/`lsmd`/`lsm-manager` FHS wrappers for the binaries the installer places in `~/.local/bin`. | Upstream install script (pinned) in an FHS env |
+| `reims-installer` | Installs the reims-vgpu runtime required by LSM (`reims-ctl` + custom QEMU + GPU libs). Runs upstream `packaging/linux/install-reims.sh` unmodified in the same FHS env. | Upstream reims install script (pinned) in an FHS env |
 | [`mocktail`](packages/mocktail.nix) | Mocktail, an Android Roblox compatibility runtime for Linux. | Official `.deb`, patched with `autoPatchelfHook` |
 | [`openidea`](packages/openidea.nix) | OpenIDEA, an open-source IDE inspired by IntelliJ IDEA, rebuilt in Rust (Tauri). Not affiliated with JetBrains, and JetBrains plugins don't work with it. | Official `.deb`, run in an FHS env |
 | [`prism-download-manager`](packages/prism-download-manager.nix) | Prism, a fast multi-connection download manager with browser integration, video downloads and torrents. | Official `.deb`, run in an FHS env |
@@ -186,6 +187,11 @@ installs LSM into `~/.local` (binaries in `~/.local/bin`, data/VMs in
 `~/.local/share/lsm`) exactly like the upstream script.
 
 - Run the installer: `lsm-installer` (or `lsm-installer --no-gui --yes`).
+- LSM also needs the reims-vgpu runtime (`reims-ctl` + custom QEMU + GPU libs).
+  Install it with `reims-installer` (same FHS env): `reims-installer --yes`.
+  This runs upstream `packaging/linux/install-reims.sh` unmodified and installs
+  into `~/.local/share/lsm` / `~/.cache/reims-ctl` (upstream defaults). Without
+  it LSM fails with: `Linux runtime components are missing: reims-ctl is not installed`.
 - After install, launch via the FHS wrappers this package provides: `lsm-manager`,
   `lsm`, `lsmd`. The upstream-built binaries in `~/.local/bin` are FHS-linked and
   won't start reliably on plain NixOS outside that env.
@@ -195,7 +201,10 @@ installs LSM into `~/.local` (binaries in `~/.local/bin`, data/VMs in
   so your compositor (kwin/niri) can launch it; a wrapped desktop entry is also
   shipped by this package as `lsm-manager.desktop`.
 - KVM (`/dev/kvm`, `kvm` group) and a working Vulkan GPU/ICD are required by LSM
-  itself (the package can't grant these).
+  itself (the package can't grant these). `reims-installer` sets
+  `REIMS_INSTALL_SKIP_HOST_CHECKS=1` by default so host-modifying steps
+  (modprobe/usermod/udev/sysctl) are skipped inside the FHS env; configure those
+  via NixOS.
 
 ## Modules
 
