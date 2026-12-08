@@ -92,11 +92,30 @@ let
       libslirp
       libcacard
       vulkan-loader
+      vulkan-headers
       libGL
       libglvnd
+      libglvnd.dev # GL/gl.h, EGL/GLX headers + .pc files: CMake FindOpenGL needs OPENGL_INCLUDE_DIR
+      libGLU
+      libGLU.dev
       mesa
       libdrm
+      libdrm.dev
       xorg.libX11
+      xorg.libX11.dev
+      xorg.xorgproto
+      xorg.libxcb.dev
+      libxkbcommon.dev # Qt6Gui's CMake config wants XKB
+      fontconfig.dev
+      freetype.dev
+      wayland.dev
+      dbus.dev
+      glib.dev
+      nspr.dev
+      nss.dev
+      alsa-lib.dev
+      expat.dev
+      zlib.dev
       xorg.libXrandr
       xorg.libXext
       xorg.libXrender
@@ -235,6 +254,7 @@ symlinkJoin {
 
   passthru = {
     inherit src installerFhs lsm lsmd lsmManager;
+    targetPkgs = lsmTargetPkgs;
   };
 
   meta = {
