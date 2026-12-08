@@ -49,6 +49,7 @@
         browser-ext-sync = pkgs.callPackage ./packages/browser-ext-sync.nix { };
         prism-download-manager = pkgs.callPackage ./packages/prism-download-manager.nix { };
         yapfast = pkgs.callPackage ./packages/yapfast.nix { };
+        tauridium = pkgs.callPackage ./packages/tauridium.nix { };
       };
 
       # `pkgs.browser-ext-sync`: declarative Web Store extensions for Helium +
