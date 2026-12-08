@@ -28,7 +28,7 @@
 }:
 
 let
-  version = "1.2.5";
+  version = "1.2.6";
 in
 stdenv.mkDerivation {
   pname = "hydra-rpc";
@@ -36,7 +36,7 @@ stdenv.mkDerivation {
 
   src = fetchurl {
     url = "https://github.com/skypetroller/hydra-rpc/releases/download/v${version}/hydra-rpc";
-    hash = "sha256-ZMVSrvV1b2B/3EY0zfl0vnlfXqg7d/unsrCQwMgMiCQ=";
+    hash = "sha256-RZL3XMBApIth2eqg6yAepJxr3AOxSQbksdodTBvWTeY=";
   };
 
   dontUnpack = true;
