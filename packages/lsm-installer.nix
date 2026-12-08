@@ -41,8 +41,8 @@ let
   src = fetchFromGitHub {
     owner = "Long0823-1";
     repo = "Linux-Subsystem-for-macOS";
-    rev = "3238731d967953e76ecbe75e55838a5d9a418105";
-    hash = "sha256-1sAkAGILgxwfKCVmduLWBJiv3BLJ4KBd7+NT0BSYe4c=";
+    rev = "df99d7ad557d5067c04953f3e720d565d385f1af";
+    hash = "sha256-U6OX2CRnaGG0GacSrN9bkyTa4mzGT0FgwLqkfyrHFr0=";
   };
 
   # The upstream installer, unmodified (pinned to the same rev as src).
