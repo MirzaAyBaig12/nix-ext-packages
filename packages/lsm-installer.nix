@@ -71,65 +71,6 @@ let
       xorriso
       unzip
 
-      # --- build deps for packaging/linux/install-reims.sh (reims-vgpu runtime) ---
-      # install-reims.sh clones steelbrain/reims-vgpu and runs its
-      # scripts/install-ctl.sh which builds reims-ctl (Rust/cargo) and a custom
-      # QEMU. These cover the packages it expects on Arch/Ubuntu.
-      rustc
-      cargo
-      rustup
-      clang
-      llvmPackages.lld
-      llvmPackages.libclang.lib
-      rustPlatform.bindgenHook
-      python3
-      python3Packages.sphinx
-      python3Packages.sphinx-rtd-theme
-      meson
-      flex
-      bison
-      glib.dev
-      pixman
-      SDL2
-      SDL2_image
-      gtk3.dev
-      libepoxy.dev
-      virglrenderer
-      mesa
-      libaio
-      libcap_ng
-      libseccomp
-      libslirp.dev
-      cyrus_sasl.dev
-      rdma-core
-      numactl
-      libiscsi
-      liburing
-      libssh
-      curl.dev
-      libusb1.dev
-      libpulseaudio
-      pipewire.dev
-      alsa-lib.dev
-      libjack2
-      gtk3
-      libepoxy
-      libslirp
-      libpng
-      libjpeg
-      libtasn1
-      snappy
-      lzo
-      keyutils
-      libgbm
-      libdrm.dev
-      vulkan-headers
-      spice-protocol
-      dtc
-      socat
-      libffi.dev
-      pcre2.dev
-
       # Qt6 (dev outputs provide headers and pkg-config .pc files that
       # install.sh and cmake look for). Declarative/webchannel/positioning/
       # websockets are required for Qt6WebEngineWidgets pkg-config to resolve.
@@ -227,6 +168,64 @@ let
       bash
     ]);
 
+  # Extra deps only needed to BUILD the reims-vgpu runtime (reims-ctl + custom
+  # QEMU + GPU libs) via packaging/linux/install-reims.sh. Kept separate so the
+  # normal lsm-installer closure stays small.
+  reimsTargetPkgs =
+    pkgs:
+    (lsmTargetPkgs pkgs)
+    ++ (with pkgs; [
+      # Rust toolchain for building reims-ctl / reims-vgpu components.
+      rustc
+      cargo
+      rustup
+      clang
+      llvmPackages.lld
+      llvmPackages.libclang.lib
+
+      # QEMU / reims build deps (covers common Arch/Ubuntu build deps).
+      python3
+      python3Packages.sphinx
+      python3Packages.sphinx-rtd-theme
+      meson
+      flex
+      bison
+      dtc
+      socat
+      spice-protocol
+      gtk3
+      gtk3.dev
+      libepoxy.dev
+      virglrenderer
+      libaio
+      libcap_ng
+      libseccomp
+      libslirp.dev
+      cyrus_sasl.dev
+      rdma-core
+      numactl
+      libiscsi
+      liburing
+      libssh
+      curl.dev
+      libusb1.dev
+      libpulseaudio
+      pipewire.dev
+      alsa-lib.dev
+      libjack2
+      SDL2
+      SDL2_image
+      libpng
+      libjpeg
+      libtasn1
+      snappy
+      lzo
+      keyutils
+      libgbm
+      libffi.dev
+      pcre2.dev
+    ]);
+
   commonProfile = ''
     export SSL_CERT_FILE=${cacert}/etc/ssl/certs/ca-bundle.crt
     export NIX_SSL_CERT_FILE=${cacert}/etc/ssl/certs/ca-bundle.crt
@@ -280,7 +279,7 @@ let
     name = "reims-installer";
     inherit version;
     pname = "reims-installer";
-    targetPkgs = lsmTargetPkgs;
+    targetPkgs = reimsTargetPkgs;
     extraBuildCommands = lsmExtraBuildCommands;
     profile = commonProfile;
     runScript = writeShellScript "reims-installer-run" ''
@@ -315,10 +314,84 @@ SH
 # No privileged host mutations inside the FHS env; run the command directly.
 exec "$@"
 SH
-      chmod +x "$shimdir/dpkg-query" "$shimdir/rpm" "$shimdir/pacman" "$shimdir/sudo"
-      export PATH="$shimdir:$PATH"
+      cat > "$shimdir/rustup" <<'SH'
+#!/bin/sh
+# Nix provides rustc/cargo. Pretend rustup toolchain management succeeded.
+case "$1" in
+  toolchain) exit 0 ;;
+  default) exit 0 ;;
+  which)
+    if [ -n "$2" ]; then command -v "$2" 2>/dev/null; else exit 0; fi
+    ;;
+  *) exit 0 ;;
+esac
+SH
+      chmod +x "$shimdir/dpkg-query" "$shimdir/rpm" "$shimdir/pacman" "$shimdir/sudo" "$shimdir/rustup"
 
-      exec ${runtimeShell} ${installReimsScript} "$@"
+      # Prefer real Nix cargo/rustc over rustup proxy binaries (rustup proxies
+      # fail when no default toolchain is configured).
+      real_cargo=""
+      real_rustc=""
+      for b in cargo rustc; do
+        IFS=':' read -r -a _pdirs <<< "''${PATH:-}"
+        for d in "''${_pdirs[@]}"; do
+          [ -n "$d" ] || continue
+          p="$d/$b"
+          [ -x "$p" ] || continue
+          # Skip rustup proxies.
+          if "$p" --version 2>&1 | grep -qi rustup; then
+            continue
+          fi
+          if "$p" --version >/dev/null 2>&1; then
+            ln -sf "$p" "$shimdir/$b"
+            if [ "$b" = "cargo" ]; then real_cargo="$p"; fi
+            if [ "$b" = "rustc" ]; then real_rustc="$p"; fi
+            break
+          fi
+        done
+      done
+      # Fallback: common Nix locations in FHS.
+      if [ ! -x "$shimdir/cargo" ]; then
+        for p in /usr/bin/cargo /bin/cargo; do
+          if [ -x "$p" ] && "$p" --version >/dev/null 2>&1 && ! "$p" --version 2>&1 | grep -qi rustup; then
+            ln -sf "$p" "$shimdir/cargo"; real_cargo="$p"; break
+          fi
+        done
+      fi
+      if [ ! -x "$shimdir/rustc" ]; then
+        for p in /usr/bin/rustc /bin/rustc; do
+          if [ -x "$p" ] && "$p" --version >/dev/null 2>&1 && ! "$p" --version 2>&1 | grep -qi rustup; then
+            ln -sf "$p" "$shimdir/rustc"; real_rustc="$p"; break
+          fi
+        done
+      fi
+      if [ -x "$shimdir/cargo" ]; then export CARGO="$shimdir/cargo"; fi
+      if [ -x "$shimdir/rustc" ]; then export RUSTC="$shimdir/rustc"; fi
+
+      # Upstream install-ctl.sh prepends $CARGO_BIN ($CARGO_HOME/bin) to PATH when
+      # it finds rustup there. The user's real ~/.cargo/bin often contains rustup
+      # proxies, which would shadow Nix cargo/rustc and break the build. Use a
+      # controlled CARGO_HOME that has real Nix tool symlinks but no rustup, while
+      # preserving the user's cargo registry/git caches.
+      real_cargo_home="''${CARGO_HOME:-$HOME/.cargo}"
+      export CARGO_HOME="$shimdir/cargo-home"
+      mkdir -p "$CARGO_HOME/bin"
+      for b in cargo rustc; do
+        if [ -x "$shimdir/$b" ]; then ln -sf "$(readlink -f "$shimdir/$b")" "$CARGO_HOME/bin/$b"; fi
+      done
+      for item in registry git advisory-dbs .crates.toml .crates2.json .package-cache .package-cache-mutate; do
+        if [ -e "$real_cargo_home/$item" ] && [ ! -e "$CARGO_HOME/$item" ]; then
+          ln -s "$real_cargo_home/$item" "$CARGO_HOME/$item"
+        fi
+      done
+      # Keep rustup metadata visible if present (harmless) but do NOT expose rustup proxy.
+      export RUSTUP_HOME="''${RUSTUP_HOME:-$HOME/.rustup}"
+
+      export PATH="$shimdir:$PATH"
+      # Prevent rustup proxies (if any leak through) from complaining.
+      export RUSTUP_TOOLCHAIN="''${RUSTUP_TOOLCHAIN:-stable}"
+
+      exec ${runtimeShell} ${installReimsScript} "$@" 
     '';
     meta = {
       description = "Install reims-vgpu runtime required by Linux Subsystem for macOS";
