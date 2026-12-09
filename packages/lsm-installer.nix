@@ -224,6 +224,25 @@ let
       libgbm
       libffi.dev
       pcre2.dev
+
+      # SDL3 (built by reims-vgpu) needs X11/Wayland dev + libudev/dbus systemd.
+      systemd.dev
+      libdecor
+      wayland-protocols
+      libxkbcommon
+      libxkbcommon.dev
+      xorg.libXrandr.dev
+      xorg.libXext.dev
+      xorg.libXrender.dev
+      xorg.libXi.dev
+      xorg.libXcursor.dev
+      xorg.libXfixes.dev
+      libxscrnsaver
+      libxtst
+      libxdmcp.dev
+      xorg.libXinerama
+      xorg.libXinerama.dev
+      libdrm.dev
     ]);
 
   commonProfile = ''
