@@ -366,24 +366,45 @@ SH
       if [ -n "$real_cargo" ]; then ln -sf "$real_cargo" "$shimdir/cargo"; fi
       # Wrap rustc to strip unstable `-Z` flags (e.g. -Zthreads=0 from
       # reims-vgpu .cargo/config.toml) which stable Nix rustc rejects.
-      if [ -n "$real_rustc" ]; then
-        cat > "$shimdir/rustc" <<EOF
+      # Resolve a real (non-rustup-proxy) rustc at runtime to avoid rustup
+      # proxies that successfully proxy a stable toolchain.
+      cat > "$shimdir/rustc" <<'RUSTCWRAP'
 #!/usr/bin/env bash
 set -euo pipefail
 args=()
 skip_next=0
-for a in "\$@"; do
-  if [ "\$skip_next" = "1" ]; then skip_next=0; continue; fi
-  case "\$a" in
+for a in "$@"; do
+  if [ "$skip_next" = "1" ]; then skip_next=0; continue; fi
+  case "$a" in
     -Z) skip_next=1; continue ;;
     -Z*) continue ;;
-    *) args+=("\$a") ;;
+    *) args+=("$a") ;;
   esac
 done
-exec $real_rustc "\''${args[@]}"
-EOF
-        chmod +x "$shimdir/rustc"
-      fi
+self="$(readlink -f "$0" 2>/dev/null || echo "$0")"
+IFS=':' read -r -a _dirs <<< "''${PATH:-}"
+for d in "''${_dirs[@]}" /usr/bin /bin; do
+  [ -n "$d" ] || continue
+  p="$d/rustc"
+  [ -x "$p" ] || continue
+  rp="$(readlink -f "$p" 2>/dev/null || echo "$p")"
+  [ "$rp" = "$self" ] && continue
+  case "$(basename "$rp")" in rustup|rustup-init|multirust) continue ;; esac
+  skip=0
+  for rup in "$d/rustup" /usr/bin/rustup /bin/rustup; do
+    [ -x "$rup" ] || continue
+    rrp="$(readlink -f "$rup" 2>/dev/null || echo "$rup")"
+    [ "$rp" = "$rrp" ] && skip=1 && break
+  done
+  [ "$skip" = "1" ] && continue
+  if "$p" --version 2>&1 | grep -qi rustup; then continue; fi
+  exec "$p" "''${args[@]}"
+done
+echo "reims-installer: could not find a real (non-rustup) rustc in PATH" >&2
+exit 1
+RUSTCWRAP
+      chmod +x "$shimdir/rustc"
+      export RUSTC="$shimdir/rustc"
       if [ -x "$shimdir/cargo" ]; then export CARGO="$shimdir/cargo"; fi
       if [ -x "$shimdir/rustc" ]; then export RUSTC="$shimdir/rustc"; fi
 
