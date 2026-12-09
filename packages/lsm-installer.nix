@@ -200,6 +200,7 @@ let
       pango.dev
       cairo.dev
       gdk-pixbuf.dev
+      atk.dev
       gtk3
       gtk3.dev
       libepoxy.dev
