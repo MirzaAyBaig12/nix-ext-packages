@@ -332,8 +332,8 @@ SH
       # fail when no default toolchain is configured).
       real_cargo=""
       real_rustc=""
+      IFS=':' read -r -a _pdirs <<< "''${PATH:-}"
       for b in cargo rustc; do
-        IFS=':' read -r -a _pdirs <<< "''${PATH:-}"
         for d in "''${_pdirs[@]}"; do
           [ -n "$d" ] || continue
           p="$d/$b"
@@ -343,27 +343,46 @@ SH
             continue
           fi
           if "$p" --version >/dev/null 2>&1; then
-            ln -sf "$p" "$shimdir/$b"
-            if [ "$b" = "cargo" ]; then real_cargo="$p"; fi
-            if [ "$b" = "rustc" ]; then real_rustc="$p"; fi
+            if [ "$b" = "cargo" ]; then real_cargo="$p"; else real_rustc="$p"; fi
             break
           fi
         done
       done
-      # Fallback: common Nix locations in FHS.
-      if [ ! -x "$shimdir/cargo" ]; then
+      # Fallback: common Nix/FHS locations.
+      if [ -z "$real_cargo" ]; then
         for p in /usr/bin/cargo /bin/cargo; do
           if [ -x "$p" ] && "$p" --version >/dev/null 2>&1 && ! "$p" --version 2>&1 | grep -qi rustup; then
-            ln -sf "$p" "$shimdir/cargo"; real_cargo="$p"; break
+            real_cargo="$p"; break
           fi
         done
       fi
-      if [ ! -x "$shimdir/rustc" ]; then
+      if [ -z "$real_rustc" ]; then
         for p in /usr/bin/rustc /bin/rustc; do
           if [ -x "$p" ] && "$p" --version >/dev/null 2>&1 && ! "$p" --version 2>&1 | grep -qi rustup; then
-            ln -sf "$p" "$shimdir/rustc"; real_rustc="$p"; break
+            real_rustc="$p"; break
           fi
         done
+      fi
+      if [ -n "$real_cargo" ]; then ln -sf "$real_cargo" "$shimdir/cargo"; fi
+      # Wrap rustc to strip unstable `-Z` flags (e.g. -Zthreads=0 from
+      # reims-vgpu .cargo/config.toml) which stable Nix rustc rejects.
+      if [ -n "$real_rustc" ]; then
+        cat > "$shimdir/rustc" <<RUSTC
+#!/usr/bin/env bash
+set -euo pipefail
+args=()
+skip_next=0
+for a in "\$@"; do
+  if [ "\$skip_next" = "1" ]; then skip_next=0; continue; fi
+  case "\$a" in
+    -Z) skip_next=1; continue ;;
+    -Z*) continue ;;
+    *) args+=("\$a") ;;
+  esac
+done
+exec "$real_rustc" "\''${args[@]}"
+RUSTC
+        chmod +x "$shimdir/rustc"
       fi
       if [ -x "$shimdir/cargo" ]; then export CARGO="$shimdir/cargo"; fi
       if [ -x "$shimdir/rustc" ]; then export RUSTC="$shimdir/rustc"; fi
@@ -376,9 +395,8 @@ SH
       real_cargo_home="''${CARGO_HOME:-$HOME/.cargo}"
       export CARGO_HOME="$shimdir/cargo-home"
       mkdir -p "$CARGO_HOME/bin"
-      for b in cargo rustc; do
-        if [ -x "$shimdir/$b" ]; then ln -sf "$(readlink -f "$shimdir/$b")" "$CARGO_HOME/bin/$b"; fi
-      done
+      if [ -n "$real_cargo" ]; then ln -sf "$real_cargo" "$CARGO_HOME/bin/cargo"; fi
+      if [ -x "$shimdir/rustc" ]; then ln -sf "$shimdir/rustc" "$CARGO_HOME/bin/rustc"; fi
       for item in registry git advisory-dbs .crates.toml .crates2.json .package-cache .package-cache-mutate; do
         if [ -e "$real_cargo_home/$item" ] && [ ! -e "$CARGO_HOME/$item" ]; then
           ln -s "$real_cargo_home/$item" "$CARGO_HOME/$item"
