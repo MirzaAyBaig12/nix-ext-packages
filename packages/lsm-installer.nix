@@ -193,6 +193,8 @@ let
       dtc
       socat
       spice-protocol
+      spice
+      pixman
       gtk3
       gtk3.dev
       libepoxy.dev
