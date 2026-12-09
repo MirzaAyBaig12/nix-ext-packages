@@ -41,8 +41,8 @@ let
   src = fetchFromGitHub {
     owner = "Long0823-1";
     repo = "Linux-Subsystem-for-macOS";
-    rev = "df99d7ad557d5067c04953f3e720d565d385f1af";
-    hash = "sha256-U6OX2CRnaGG0GacSrN9bkyTa4mzGT0FgwLqkfyrHFr0=";
+    rev = "1631ecc46fdfca0c2d6441b4268569b950fc5634";
+    hash = "sha256-7sVKN1zRjxp9Q63/dyJK9d9IyE5l+sntoETqdMiCejo=";
   };
 
   # The upstream scripts, unmodified (pinned to the same rev as src).
