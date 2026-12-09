@@ -195,6 +195,7 @@ let
       spice-protocol
       spice
       pixman
+      gnutls.dev
       gtk3
       gtk3.dev
       libepoxy.dev
