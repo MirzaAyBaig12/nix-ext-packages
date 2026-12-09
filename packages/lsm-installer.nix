@@ -367,7 +367,7 @@ SH
       # Wrap rustc to strip unstable `-Z` flags (e.g. -Zthreads=0 from
       # reims-vgpu .cargo/config.toml) which stable Nix rustc rejects.
       if [ -n "$real_rustc" ]; then
-        cat > "$shimdir/rustc" <<RUSTC
+        cat > "$shimdir/rustc" <<EOF
 #!/usr/bin/env bash
 set -euo pipefail
 args=()
@@ -380,8 +380,8 @@ for a in "\$@"; do
     *) args+=("\$a") ;;
   esac
 done
-exec "$real_rustc" "\''${args[@]}"
-RUSTC
+exec $real_rustc "\''${args[@]}"
+EOF
         chmod +x "$shimdir/rustc"
       fi
       if [ -x "$shimdir/cargo" ]; then export CARGO="$shimdir/cargo"; fi
