@@ -104,10 +104,10 @@ let
       mesa
       libdrm
       libdrm.dev
-      xorg.libX11
-      xorg.libX11.dev
-      xorg.xorgproto
-      xorg.libxcb.dev
+      libx11
+      libx11.dev
+      xorgproto
+      libxcb.dev
       libxkbcommon.dev # Qt6Gui's CMake config wants XKB
       fontconfig.dev
       freetype.dev
@@ -119,19 +119,19 @@ let
       alsa-lib.dev
       expat.dev
       zlib.dev
-      xorg.libXrandr
-      xorg.libXext
-      xorg.libXrender
-      xorg.libXi
-      xorg.libXcursor
-      xorg.libXfixes
-      xorg.libxcb
-      xorg.libxkbfile
-      xorg.xcbutil
-      xorg.xcbutilwm
-      xorg.xcbutilimage
-      xorg.xcbutilkeysyms
-      xorg.xcbutilrenderutil
+      libxrandr
+      libxext
+      libxrender
+      libxi
+      libxcursor
+      libxfixes
+      libxcb
+      libxkbfile
+      libxcb-util
+      libxcb-wm
+      libxcb-image
+      libxcb-keysyms
+      libxcb-render-util
       libxkbcommon
       wayland
       fontconfig
@@ -231,17 +231,17 @@ let
       wayland-protocols
       libxkbcommon
       libxkbcommon.dev
-      xorg.libXrandr.dev
-      xorg.libXext.dev
-      xorg.libXrender.dev
-      xorg.libXi.dev
-      xorg.libXcursor.dev
-      xorg.libXfixes.dev
+      libxrandr.dev
+      libxext.dev
+      libxrender.dev
+      libxi.dev
+      libxcursor.dev
+      libxfixes.dev
       libxscrnsaver
       libxtst
       libxdmcp.dev
-      xorg.libXinerama
-      xorg.libXinerama.dev
+      libxinerama
+      libxinerama.dev
       libdrm.dev
     ]);
 
