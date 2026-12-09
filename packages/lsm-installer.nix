@@ -196,6 +196,7 @@ let
       spice
       pixman
       gnutls.dev
+      harfbuzz.dev
       pango.dev
       cairo.dev
       gdk-pixbuf.dev
