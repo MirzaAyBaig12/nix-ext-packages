@@ -36,13 +36,13 @@
 
 let
   pname = "lsm-installer";
-  version = "0-unstable-2026-12-08";
+  version = "0-unstable-2026-12-09";
 
   src = fetchFromGitHub {
     owner = "Long0823-1";
     repo = "Linux-Subsystem-for-macOS";
-    rev = "1631ecc46fdfca0c2d6441b4268569b950fc5634";
-    hash = "sha256-7sVKN1zRjxp9Q63/dyJK9d9IyE5l+sntoETqdMiCejo=";
+    rev = "39e8e02bde1631c42fc288dc445c31d40567e38f";
+    hash = "sha256-xyAgY977r+JMfMf6erjTRzqkRn0XcRNtAa5v6sZLpvU=";
   };
 
   # The upstream scripts, unmodified (pinned to the same rev as src).
