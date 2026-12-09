@@ -196,6 +196,9 @@ let
       spice
       pixman
       gnutls.dev
+      pango.dev
+      cairo.dev
+      gdk-pixbuf.dev
       gtk3
       gtk3.dev
       libepoxy.dev
