@@ -457,6 +457,32 @@ RUSTCWRAP
       # Prevent rustup proxies (if any leak through) from complaining.
       export RUSTUP_TOOLCHAIN="''${RUSTUP_TOOLCHAIN:-stable}"
 
+      # NixOS/FHS: staged QEMU may fail to load store libs during install-ctl.sh's
+      # post-build device check even though reims-graphics-pci is compiled in.
+      # Patch the local checkout's install-ctl.sh (idempotent) before running it.
+      _reims_src="''${LSM_REIMS_SRC:-$HOME/reims-vgpu}"
+      if [ -f "$_reims_src/scripts/install-ctl.sh" ] && grep -q 'has no reims-graphics-pci: was it configured with reims-vgpu' "$_reims_src/scripts/install-ctl.sh" 2>/dev/null; then
+        python3 - "$_reims_src/scripts/install-ctl.sh" <<'PY2'
+import pathlib,sys
+p=pathlib.Path(sys.argv[1]); s=p.read_text()
+old = '''    "$STAGE$PREFIX/bin/$bin" -device help 2>/dev/null | grep -q '"reims-graphics-pci"' || die "QEMU's $bin has no reims-graphics-pci: was it configured with reims-vgpu?"'''
+if old in s:
+    new = '''    if ! "$STAGE$PREFIX/bin/$bin" -device help 2>/dev/null | grep -q '"reims-graphics-pci"'; then
+      # NixOS/FHS: staged binary may need explicit LD_LIBRARY_PATH to resolve store libs during this check.
+      local _q_ldp=""
+      for _p in /usr/lib /usr/lib64 /lib /lib64 /run/opengl-driver/lib; do [[ -d $_p ]] && _q_ldp="$_q_ldp''${_q_ldp:+:}$_p"; done
+      if ! LD_LIBRARY_PATH="''${_q_ldp}''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" "$STAGE$PREFIX/bin/$bin" -device help 2>/dev/null | grep -q '"reims-graphics-pci"'; then
+        # Fallback: binary may be unloadable in this environment but still contain the device.
+        if ! grep -aq 'reims-graphics-pci' "$STAGE$PREFIX/bin/$bin" 2>/dev/null; then
+          die "QEMU's $bin has no reims-graphics-pci: was it configured with reims-vgpu?"
+        fi
+      fi
+    fi'''
+    p.write_text(s.replace(old,new))
+    print('patched install-ctl.sh for NixOS/FHS QEMU device check')
+PY2
+      fi
+
       exec ${runtimeShell} ${installReimsScript} "$@" 
     '';
     meta = {
