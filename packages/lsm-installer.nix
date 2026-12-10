@@ -47,7 +47,11 @@ let
 
   # The upstream scripts, unmodified (pinned to the same rev as src).
   installScript = "${src}/install.sh";
-  installReimsScript = "${src}/packaging/linux/install-reims.sh";
+  # Upstream renamed install-reims.sh -> install-lsm-runtime.sh; keep fallback.
+  installReimsScript =
+    if builtins.pathExists "${src}/packaging/linux/install-reims.sh"
+    then "${src}/packaging/linux/install-reims.sh"
+    else "${src}/packaging/linux/install-lsm-runtime.sh";
 
   # Shared target packages: everything install.sh checks for, plus what
   # build-user.sh / the built binaries need at build and run time.
