@@ -79,41 +79,8 @@ ladybird_latest() {
   printf '%s\n' "$entry"
 }
 
-# lsm-installer is pinned to an upstream commit (not a release asset); bump it here too.
-if [[ -z "${DRY_RUN:-}" || "${DRY_RUN}" == "0" ]]; then
-  :
-fi
-lsm_file=packages/lsm-installer.nix
-if [[ -f "$lsm_file" ]]; then
-  lsm_owner=Long0823-1
-  lsm_repo=Linux-Subsystem-for-macOS
-  lsm_branch=main
-  lsm_cur_rev=$(grep -oP 'rev = "\K[0-9a-f]+' "$lsm_file" | head -1 || true)
-  lsm_cur_version=$(grep -oP 'version = "\K[^"]+' "$lsm_file" | head -1 || true)
-  lsm_new_rev=$(curl -fsSL ${GH_TOKEN:+-H "Authorization: Bearer $GH_TOKEN"}     "https://api.github.com/repos/$lsm_owner/$lsm_repo/commits/$lsm_branch" | jq -r .sha)
-  if [[ -n $lsm_new_rev && $lsm_new_rev != "null" && $lsm_new_rev != "$lsm_cur_rev" ]]; then
-    lsm_commit_date=$(curl -fsSL ${GH_TOKEN:+-H "Authorization: Bearer $GH_TOKEN"}       "https://api.github.com/repos/$lsm_owner/$lsm_repo/commits/$lsm_new_rev"       | jq -r '.commit.committer.date' | cut -dT -f1)
-    lsm_new_version="0-unstable-${lsm_commit_date}"
-    echo "[lsm-installer] $lsm_cur_rev -> $lsm_new_rev ($lsm_new_version)"
-    if [[ -z ${DRY_RUN:-} ]]; then
-      lsm_prefetch=$(nix store prefetch-file --unpack --json         "https://github.com/$lsm_owner/$lsm_repo/archive/${lsm_new_rev}.tar.gz")
-      lsm_new_hash=$(printf '%s' "$lsm_prefetch" | jq -r .hash)
-      sed -i "s|rev = \"$lsm_cur_rev\";|rev = \"$lsm_new_rev\";|" "$lsm_file"
-      sed -i "s|hash = \"[^\"]*\";|hash = \"$lsm_new_hash\";|" "$lsm_file"
-      sed -i "s|version = \"$lsm_cur_version\";|version = \"$lsm_new_version\";|" "$lsm_file"
-      commit_bump "$lsm_file" "lsm-installer: $lsm_cur_version -> $lsm_new_version"
-    fi
-  else
-    echo "[lsm-installer] up to date (${lsm_cur_rev:-unknown})"
-  fi
-fi
-
 for file in packages/*.nix; do
   name=$(basename "$file" .nix)
-  # lsm-installer is handled above (commit-pinned, not a release asset).
-  if [[ $name == "lsm-installer" ]]; then
-    continue
-  fi
   # grep exits 1 on no match (e.g. packages that don't fetch anything, like
   # browser-ext-sync), which would kill the script under pipefail.
   urls=$(grep -oP '^\s*url = "\K[^"]+' "$file" || true)
