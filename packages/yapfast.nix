@@ -51,12 +51,12 @@
 
 let
   pname = "yapfast";
-  version = "0.5.0";
-  pkgver = "0.5.0";
+  version = "0.5.1";
+  pkgver = "0.5.1";
 
   src = fetchurl {
     url = "https://github.com/yapfast/yapfast/releases/download/v${version}/yapfast-${pkgver}-1-x86_64.pkg.tar.zst";
-    hash = "sha256-v5nislcsZbXZ+ggyP7BiDq6OYeq3876VZa6T1lS6BqE=";
+    hash = "sha256-cvcqsTClFC00pLEaqzRkhWdvvrHvBPTuhAuYsXaNp1g=";
   };
 
   # The Arch payload, untouched.
