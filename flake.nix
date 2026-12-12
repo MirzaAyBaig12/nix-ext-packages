@@ -38,6 +38,7 @@
         hydra-rpc = pkgs.callPackage ./packages/hydra-rpc.nix { };
         nix-rpc = pkgs.callPackage ./packages/nix-rpc.nix { };
         flacora = pkgs.callPackage ./packages/flacora.nix { };
+        free-download-manager = pkgs.callPackage ./packages/free-download-manager.nix { };
         mocktail = pkgs.callPackage ./packages/mocktail.nix { };
         elixiroffice = pkgs.callPackage ./packages/elixiroffice.nix { };
         ventoy = pkgs.callPackage ./packages/ventoy.nix { };

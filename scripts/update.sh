@@ -51,6 +51,37 @@ commit_bump() {
       commit -m "$2"
 }
 
+# Print a .deb's Version field. dpkg-deb isn't available on NixOS, so read the
+# ar archive and control.tar.* with Python instead.
+deb_version() {
+  python3 - "$1" <<'PY'
+import io, sys, tarfile
+
+data = open(sys.argv[1], "rb").read()
+if data[:8] != b"!<arch>\n":
+    sys.exit(1)
+pos = 8
+while pos + 60 <= len(data):
+    header = data[pos:pos + 60]
+    pos += 60
+    name = header[:16].decode("ascii", "replace").strip()
+    size = int(header[48:58].decode("ascii").strip())
+    member = data[pos:pos + size]
+    pos += size + (size & 1)
+    if not name.startswith("control.tar"):
+        continue
+    with tarfile.open(fileobj=io.BytesIO(member), mode="r:*") as archive:
+        for entry in archive.getmembers():
+            if entry.name.lstrip("./") != "control":
+                continue
+            for line in archive.extractfile(entry).read().decode().splitlines():
+                if line.startswith("Version:"):
+                    print(line.split(":", 1)[1].strip())
+                    sys.exit(0)
+sys.exit(1)
+PY
+}
+
 # Ladybird publishes RPMs into an R2 yum repo (no directory listing). The
 # repodata primary.xml.gz lists every release; pick the newest x86_64 binary
 # (not debuginfo) and print "version<TAB>relative href".
@@ -118,6 +149,59 @@ for file in packages/*.nix; do
     URL=$old_url NEW_HASH=$new_hash perl -0pi -e \
       's|(\Q$ENV{URL}\E.*?hash = ")[^"]+(")|${1}$ENV{NEW_HASH}${2}|s' "$file"
     sed -i "s|version = \"$cur\";|version = \"$new\";|" "$file"
+
+    commit_bump "$file" "$name: $cur -> $new"
+    continue
+  fi
+
+  # Free Download Manager has no GitHub releases and serves a versionless
+  # "latest" .deb. Its download page lists the SHA256; only download the 44 MB
+  # deb when that changes, then read the version from its control file.
+  if grep -q 'files2\.freedownloadmanager\.org/6/latest/freedownloadmanager\.deb' "$file"; then
+    old_hash=$(grep -oP '^\s*hash = "\K[^"]+' "$file" | head -1)
+    new_hex=$(curl -fsSL https://www.freedownloadmanager.org/download-fdm-for-linux.htm |
+      perl -0777 -ne 'print $1 if m{freedownloadmanager\.deb.*?sha-hash[^>]*>\s*([0-9a-f]{64})}s')
+    if [[ -z $new_hex ]]; then
+      echo "[$name] couldn't read upstream SHA256, skipping"
+      continue
+    fi
+    new_hash=$(python3 -c 'import base64, sys; print("sha256-" + base64.b64encode(bytes.fromhex(sys.argv[1])).decode())' "$new_hex")
+
+    if [[ $new_hash == "$old_hash" ]]; then
+      echo "[$name] up to date ($cur)"
+      continue
+    fi
+    if [[ -n ${DRY_RUN:-} ]]; then
+      echo "[$name] $cur -> new upstream .deb ($new_hex)"
+      continue
+    fi
+
+    tmp=$(mktemp)
+    if ! curl -fsSL https://files2.freedownloadmanager.org/6/latest/freedownloadmanager.deb -o "$tmp"; then
+      echo "[$name] download failed, skipping"
+      rm -f "$tmp"
+      continue
+    fi
+    actual_hex=$(sha256sum "$tmp" | cut -d' ' -f1)
+    new=$(deb_version "$tmp") || new=""
+    rm -f "$tmp"
+    if [[ $actual_hex != "$new_hex" ]]; then
+      echo "[$name] download page and .deb disagree, skipping"
+      continue
+    fi
+    if [[ -z $new ]]; then
+      echo "[$name] couldn't read the new .deb version, skipping"
+      continue
+    fi
+    if [[ $new == "$cur" ]]; then
+      echo "[$name] same version with a new hash, updating"
+    else
+      echo "[$name] $cur -> $new"
+    fi
+
+    sed -i "s|version = \"$cur\";|version = \"$new\";|" "$file"
+    HASH=$old_hash NEW_HASH=$new_hash perl -0pi -e \
+      's|hash = "\Q$ENV{HASH}\E"|hash = "$ENV{NEW_HASH}"|' "$file"
 
     commit_bump "$file" "$name: $cur -> $new"
     continue

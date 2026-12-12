@@ -165,6 +165,7 @@ the latest `nixos-unstable` and Lix `main`. So:
 | [`browser-ext-sync`](packages/browser-ext-sync.nix) | Script that installs Chrome Web Store extensions declaratively for Helium and ungoogled-chromium, which can't install them on their own. Also pins, prunes and installs uBlock Origin (MV2). Used by the `browser-extensions` module. | Shell script (nothing fetched) |
 | [`elixiroffice`](packages/elixiroffice.nix) | ElixirOffice, an open-source office suite with a Microsoft Office-style ribbon (desktop beta). Runs in an FHS env. | Official AppImage, run in an FHS env |
 | [`flacora`](packages/flacora.nix) | Flacora, downloads tracks in true FLAC from Tidal, Qobuz, Amazon Music and Deezer. Needs FFmpeg and a downloader extension (fetched by the app on first use). | Official AppImage, run in an FHS env |
+| [`free-download-manager`](packages/free-download-manager.nix) | Free Download Manager (FDM), a download accelerator and organizer with browser integration and torrent support. | Official `.deb`, patched with `autoPatchelfHook` |
 | [`hydra-launcher`](packages/hydra-launcher.nix) | Hydra, an open-source game launcher. | AppImage |
 | [`hydra-rpc`](packages/hydra-rpc.nix) | Discord Rich Presence for Hydra/Wine/UMU games via arRPC. Detects games Hydra launches and reports them to an arRPC-capable client such as Yapfast. | Single-file Python script from upstream |
 | [`nix-rpc`](packages/nix-rpc.nix) | NixOS Discord Rich Presence fallback, showing an installation age timer only while no other RPC client is connected. | Small Python IPC client |
@@ -199,6 +200,10 @@ Copy [`template.nix`](template.nix) (AppImage template) to `packages/<name>.nix`
 `ladybird` is the other kind of exception: its RPM is hosted in a yum repo at
 `rpm.ladybird.org`, not on GitHub releases. `update.sh` reads that repo's `repodata` and bumps
 `version`, the `-N.fcXX` release in the URL, and the hash automatically.
+
+`free-download-manager` has no GitHub releases and only a versionless `latest` `.deb` URL.
+`update.sh` reads the SHA256 from FDM's download page, downloads the `.deb` only when that
+changes, and takes the new `version` from the deb's control file.
 
 For a package whose upstream ships nightlies/betas as GitHub prereleases (like `yapfast`), add a
 `# updater: prerelease` line: `update.sh` will then pick the newest prerelease from `/releases`
