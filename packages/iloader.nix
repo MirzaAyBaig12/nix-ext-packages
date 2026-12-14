@@ -31,11 +31,11 @@
 
 let
   pname = "iloader";
-  version = "2.4.3";
+  version = "2.4.5";
 
   src = fetchurl {
     url = "https://github.com/nab138/iloader/releases/download/v${version}/iloader-linux-amd64.deb";
-    hash = "sha256-p0P8jSoYusDtJWNXjxWuZDUNt2PZGeY4lY2UnpoPQ0w=";
+    hash = "sha256-KbvrczIViXy6/sMuDD2+i4o+/cO4hfP6G1+QVgNiAGc=";
   };
 
   # The deb's payload, untouched.
