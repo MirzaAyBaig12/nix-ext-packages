@@ -47,7 +47,6 @@
         flacora = pkgs.callPackage ./packages/flacora.nix { };
         free-download-manager = pkgs.callPackage ./packages/free-download-manager.nix { };
         mocktail = pkgs.callPackage ./packages/mocktail.nix { };
-        elixiroffice = pkgs.callPackage ./packages/elixiroffice.nix { };
         ventoy = pkgs.callPackage ./packages/ventoy.nix { };
         openidea = pkgs.callPackage ./packages/openidea.nix { };
         iloader = pkgs.callPackage ./packages/iloader.nix { };
@@ -69,7 +68,6 @@
       overlays.default = final: prev: {
         antra = final.callPackage ./packages/antra.nix { };
         browser-ext-sync = final.callPackage ./packages/browser-ext-sync.nix { };
-        elixiroffice = final.callPackage ./packages/elixiroffice.nix { };
         flacora = final.callPackage ./packages/flacora.nix { };
         ladybird = final.callPackage ./packages/ladybird.nix { };
         ungoogled-chromium-base = prev.ungoogled-chromium;
