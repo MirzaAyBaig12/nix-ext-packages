@@ -17,7 +17,14 @@
     };
   };
 
-  outputs = { self, nixpkgs, fx-autoconfig, natsumi, ... }:
+  outputs =
+    {
+      self,
+      nixpkgs,
+      fx-autoconfig,
+      natsumi,
+      ...
+    }:
     let
       system = "x86_64-linux";
       # Antra is licensed under the Elastic License 2.0, which nixpkgs marks
@@ -48,7 +55,6 @@
         doubletake = pkgs.callPackage ./packages/doubletake.nix { };
         bibata-material-cursor = pkgs.callPackage ./packages/bibata-material-cursor.nix { };
         browser-ext-sync = pkgs.callPackage ./packages/browser-ext-sync.nix { };
-        prism-download-manager = pkgs.callPackage ./packages/prism-download-manager.nix { };
         yapfast = pkgs.callPackage ./packages/yapfast.nix { };
         tauridium = pkgs.callPackage ./packages/tauridium.nix { };
       };
@@ -66,8 +72,6 @@
         elixiroffice = final.callPackage ./packages/elixiroffice.nix { };
         flacora = final.callPackage ./packages/flacora.nix { };
         ladybird = final.callPackage ./packages/ladybird.nix { };
-        prism-download-manager = final.callPackage ./packages/prism-download-manager.nix { };
-        prismNativeHost = final.prism-download-manager.nativeMessagingHost;
         ungoogled-chromium-base = prev.ungoogled-chromium;
       };
 
