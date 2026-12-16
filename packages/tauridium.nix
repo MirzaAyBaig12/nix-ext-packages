@@ -5,7 +5,7 @@
   The deb ships a single dynamically linked Tauri binary (/usr/bin/tauridium:
   ELF interpreter /lib64/ld-linux-x86-64.so.2, needs GTK3 + WebKitGTK 4.1 +
   libsoup3) plus its desktop entry and icons. Unlike the FHS-env deb packages
-  in this repo (iloader, openidea, prism), it links against normal distro
+  in this repo (iloader, openidea), it links against normal distro
   libraries and does not spawn generic Linux binaries, so autoPatchelfHook is
   enough. wrapGAppsHook3 supplies the GTK/GDK-Pixbuf/GIO environment and
   libayatana-appindicator is added to LD_LIBRARY_PATH because the tray support
