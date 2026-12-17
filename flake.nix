@@ -52,6 +52,7 @@
         iloader = pkgs.callPackage ./packages/iloader.nix { };
         ladybird = pkgs.callPackage ./packages/ladybird.nix { };
         doubletake = pkgs.callPackage ./packages/doubletake.nix { };
+        rusty-teams = pkgs.callPackage ./packages/rusty-teams.nix { };
         bibata-material-cursor = pkgs.callPackage ./packages/bibata-material-cursor.nix { };
         browser-ext-sync = pkgs.callPackage ./packages/browser-ext-sync.nix { };
         yapfast = pkgs.callPackage ./packages/yapfast.nix { };
