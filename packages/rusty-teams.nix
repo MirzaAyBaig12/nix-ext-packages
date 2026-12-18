@@ -3,10 +3,11 @@
   official x86_64 .deb release.
 
   The deb ships a single dynamically linked binary (/usr/bin/teams) plus a
-  desktop entry, icons and AppStream metadata. It links against common X11/
-  Wayland/audio/font libraries and dlopens the GL/Vulkan stack at runtime, so
-  the usual NixOS driver setup (/run/opengl-driver) is what provides the
-  actual GPU driver.
+  desktop entry, icons and AppStream metadata. It is run unpatched inside an
+  FHS env (no patchelf): the binary uses GNU DT_RELACOUNT packed-relative
+  relocations which patchelf can corrupt, and the FHS env also gives it a
+  normal /lib64 + /usr/lib layout for runtime dlopen (GL/Vulkan, portal
+  helpers, etc.).
 
   For scripts/update.sh to auto-bump it, keep `version`, the GitHub-release
   `url` and `hash` as plain strings (tags are `v<version>`).
@@ -16,22 +17,11 @@
 */
 {
   lib,
-  stdenv,
+  stdenvNoCC,
   fetchurl,
   dpkg,
-  autoPatchelfHook,
-  makeWrapper,
-  alsa-lib,
-  fontconfig,
-  freetype,
-  glib,
-  libgcc,
-  libpulseaudio,
-  libxcb,
-  libxkbcommon,
-  libGL,
-  vulkan-loader,
-  wayland,
+  buildFHSEnv,
+  writeShellScript,
 }:
 
 let
@@ -43,63 +33,94 @@ let
     hash = "sha256-+E38//X/qC0GPZxKee+M4JdIfhKMdvYQD/kefMJdWO4=";
   };
 
-  # Libraries the binary dlopens or that the deb recommends for
-  # video/rendering/calls (the hard NEEDED deps are covered by buildInputs).
-  runtimeLibs = lib.makeLibraryPath [
-    libGL
-    vulkan-loader
-    wayland
-  ];
+  # The deb's payload, untouched.
+  unwrapped = stdenvNoCC.mkDerivation {
+    pname = "${pname}-unwrapped";
+    inherit version src;
+
+    nativeBuildInputs = [ dpkg ];
+
+    dontConfigure = true;
+    dontBuild = true;
+    # Run as shipped inside the FHS env: no patchelf, no stripping.
+    dontFixup = true;
+
+    unpackPhase = ''
+      runHook preUnpack
+      dpkg-deb -x $src .
+      runHook postUnpack
+    '';
+
+    installPhase = ''
+      runHook preInstall
+      mkdir -p $out
+      cp -r usr $out/
+      runHook postInstall
+    '';
+  };
 in
-stdenv.mkDerivation {
-  inherit pname version src;
+buildFHSEnv {
+  inherit pname version;
 
-  nativeBuildInputs = [
-    dpkg
-    autoPatchelfHook
-    makeWrapper
-  ];
+  targetPkgs =
+    pkgs: with pkgs; [
+      # what the binary links against (see readelf -d)
+      glib
+      libgcc
+      libpulseaudio
+      alsa-lib
+      libxcb
+      fontconfig
+      freetype
+      libxkbcommon
+      stdenv.cc.cc.lib
+      # X11/Wayland + GL/Vulkan stack (dlopened by GPUI/renderer and the deb's recommends)
+      libGL
+      libglvnd
+      mesa
+      vulkan-loader
+      libx11
+      libxext
+      libxfixes
+      libxdamage
+      libxrandr
+      libxcomposite
+      wayland
+      libxkbcommon
+      # media/call deps from the deb's recommends
+      pipewire
+      libva
+      libdrm
+      mesa # gbm lives here
+      # misc runtime
+      dbus
+      openssl
+      zlib
+      cacert
+      xdg-utils
+    ];
 
-  buildInputs = [
-    alsa-lib
-    fontconfig
-    freetype
-    glib
-    libgcc.lib
-    libpulseaudio
-    libxcb
-    libxkbcommon
-    stdenv.cc.cc.lib
-  ];
-
-  unpackPhase = ''
-    runHook preUnpack
-    dpkg-deb -x $src .
-    runHook postUnpack
+  runScript = writeShellScript "rusty-teams-run" ''
+    exec ${unwrapped}/usr/bin/teams "$@"
   '';
 
-  installPhase = ''
-    runHook preInstall
-
-    mkdir -p $out/bin
-    cp -a usr/bin/teams $out/bin/teams
-
+  extraInstallCommands = ''
     mkdir -p $out/share
-    cp -a usr/share/applications $out/share/
-    cp -a usr/share/icons $out/share/
-    cp -a usr/share/metainfo $out/share/
-    cp -a usr/share/doc $out/share/
+    cp -r ${unwrapped}/usr/share/applications $out/share/
+    cp -r ${unwrapped}/usr/share/icons $out/share/
+    cp -r ${unwrapped}/usr/share/metainfo $out/share/
+    cp -r ${unwrapped}/usr/share/doc $out/share/ 2>/dev/null || true
 
-    # The desktop entry already points at `teams` and uses the matching icon /
-    # StartupWMClass; keep it as-is so AppStream metadata stays in sync.
+    # Keep upstream's desktop entry (Exec/Icon/StartupWMClass already match),
+    # but make Exec absolute so compositors resolve it reliably.
+    substituteInPlace $out/share/applications/rusty-teams.desktop \
+      --replace-fail 'Exec=teams' 'Exec='"$out"'/bin/${pname}'
 
-    runHook postInstall
+    # Upstream binary is named `teams`; keep that name available too.
+    ln -s ${pname} $out/bin/teams
   '';
 
-  postFixup = ''
-    wrapProgram $out/bin/teams \
-      --prefix LD_LIBRARY_PATH : "${runtimeLibs}"
-  '';
+  passthru = { inherit unwrapped; };
 
   meta = {
     description = "Native Microsoft Teams chat client";
@@ -107,6 +128,6 @@ stdenv.mkDerivation {
     license = lib.licenses.mit;
     sourceProvenance = [ lib.sourceTypes.binaryNativeCode ];
     platforms = [ "x86_64-linux" ];
-    mainProgram = "teams";
+    mainProgram = pname;
   };
 }
