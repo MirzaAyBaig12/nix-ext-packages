@@ -11,10 +11,13 @@
 
   For scripts/update.sh to auto-bump it, keep `version`, the GitHub-release
   `url` and `hash` as plain strings (tags are `v<version>`).
+  `# updater: newest` tracks the highest version overall, so a newer nightly
+  beats an older stable (but a stable beats a same-base prerelease).
 
   The upstream app can self-update; that can't replace anything in the
   read-only Nix store, so update this package instead.
 */
+# updater: newest
 {
   lib,
   stdenvNoCC,
@@ -26,11 +29,11 @@
 
 let
   pname = "rusty-teams";
-  version = "0.10.1";
+  version = "0.11.0-nightly.202612170836";
 
   src = fetchurl {
     url = "https://github.com/danieldaeschle/rusty-teams/releases/download/v${version}/rusty-teams-${version}-linux-x86_64.deb";
-    hash = "sha256-+E38//X/qC0GPZxKee+M4JdIfhKMdvYQD/kefMJdWO4=";
+    hash = "sha256-Ya9H+q3pr0tm05KQyLln5ZCZIWk1vTxCxW8Q8ORRzPo=";
   };
 
   # The deb's payload, untouched.
