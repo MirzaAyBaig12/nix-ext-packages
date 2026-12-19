@@ -1,3 +1,4 @@
+# updater: newest
 {
   lib,
   appimageTools,
