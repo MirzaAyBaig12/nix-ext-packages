@@ -24,11 +24,11 @@
 
 let
   pname = "flacora";
-  version = "1.0.8";
+  version = "1.0.9";
 
   src = fetchurl {
     url = "https://github.com/spotbye/Flacora/releases/download/v${version}/Flacora-${version}-linux-x64.AppImage";
-    hash = "sha256-ZaTYcE/gTNcLvdK5JjfOpW3+ADq/sfWveDkynF+oB4o=";
+    hash = "sha256-Eh7kv1FFVlKr5T7JaN4K+LptuGqEMuwJHFithZbKSxA=";
   };
 
   # Unpack the AppImage's squashfs without running its runtime.
