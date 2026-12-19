@@ -57,6 +57,7 @@
         browser-ext-sync = pkgs.callPackage ./packages/browser-ext-sync.nix { };
         yapfast = pkgs.callPackage ./packages/yapfast.nix { };
         tauridium = pkgs.callPackage ./packages/tauridium.nix { };
+        rt-pdf = pkgs.callPackage ./packages/rt-pdf.nix { };
       };
 
       # `pkgs.browser-ext-sync`: declarative Web Store extensions for Helium +
