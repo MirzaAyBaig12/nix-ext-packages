@@ -14,10 +14,7 @@ A GitHub Action runs every 4 hours, bumps versions and hashes (`scripts/update.s
 
 ```nix
 {
-  inputs.nix-ext-packages = {
-    url = "github:MirzaAyBaig12/nix-ext-packages";
-    inputs.nixpkgs.follows = "nixpkgs";
-  };
+  inputs.nix-ext-packages.url = "github:MirzaAyBaig12/nix-ext-packages";
 }
 ```
 
@@ -63,7 +60,7 @@ Two public [Cachix](https://cachix.org) caches, both filled by GitHub Actions in
 | Cache | URL | Public key | What's in it |
 | --- | --- | --- | --- |
 | `lix` | `https://lix.cachix.org` | `lix.cachix.org-1:Pnz9vvW0pvlTmUAFmvlx3LHseovdCUMf81z69y6AYAw=` | [Lix](https://lix.systems) built from its **`main` branch** through the official [lix-module](https://git.lix.systems/lix-project/nixos-module), plus the other things its overlay builds (`nix-eval-jobs`, `nix-doc`) |
-| `nix-ext-packages` | `https://nix-ext-packages.cachix.org` | `nix-ext-packages.cachix.org-1:Jg15MvXM0xKhn4pymDYoWfA7t5SdIGUVQeywOe9j9EU=` | `cpak`, `nil` (rebuilt against Lix) and the Dux suite |
+| `nix-ext-packages` | `https://nix-ext-packages.cachix.org` | `nix-ext-packages.cachix.org-1:Jg15MvXM0xKhn4pymDYoWfA7t5SdIGUVQeywOe9j9EU=` | `cpak`, `nil` (rebuilt against Lix) |
 
 **If you only want Lix, you only need the `lix` cache.** It exists so Lix can run ahead of nixpkgs
 (nixpkgs' Lix lags `main` and the release branches) without a ~40 minute local compile after every
@@ -130,7 +127,6 @@ nixos-rebuild switch --flake . \
 | --- | --- | --- |
 | `lix`, `nix-eval-jobs`, `nix-doc` (Lix `main` via lix-module's overlay) | `lix` | [`cache-lix`](.github/workflows/cache-lix.yml) |
 | `cpak` ([Containerpak/cpak](https://github.com/Containerpak/cpak) `v2`), `nil` | `nix-ext-packages` | [`cache-misc`](.github/workflows/cache-misc.yml) |
-| Dux suite: `dux-shell`, `quickshell`, `dux-greeter`, `dux-search`, `dux-gop`, `dux-files`, plugins ([duxlabs-dev](https://github.com/duxlabs-dev) `master` branches) | `nix-ext-packages` | [`cache-dux`](.github/workflows/cache-dux.yml) |
 
 The workflows only do real work when upstream has new commits. Every 15 minutes a cheap check
 (a few `git ls-remote` calls, no Nix) looks at the commits that feed the build: Lix `main`, plus

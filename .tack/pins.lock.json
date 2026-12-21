@@ -1,0 +1,44 @@
+{
+  "$declared": {
+    "fx-autoconfig": "github:MrOtherGuy/fx-autoconfig",
+    "natsumi": "github:greeeen-dev/natsumi-browser",
+    "nixpkgs": "github:NixOS/nixpkgs/nixos-unstable"
+  },
+  "fx-autoconfig": {
+    "type": "github",
+    "owner": "MrOtherGuy",
+    "repo": "fx-autoconfig",
+    "rev": "dfdab5684faffc112b76ccb1d8cab7f75da0102c",
+    "narHash": "sha256-bpOt/fD8zZiKbb2sRQHl7eobuGklY9c2QI/jmYi9WE4=",
+    "lastModified": 1784800794,
+    "archive": {
+      "hash": "sha256-Axm/BKVUyco8QOmFFZ5wnlculkwNjG5hKR52mwXJ+8Y=",
+      "outHash": "sha256-MHfHpYMDNGOeciFQ2QN6wF9S0OOsWwlnbsPMZpODkS8="
+    },
+    "public": true
+  },
+  "natsumi": {
+    "type": "github",
+    "owner": "greeeen-dev",
+    "repo": "natsumi-browser",
+    "rev": "c78d2c0c57986464ed9258c7a0eb82d8e7da69fb",
+    "narHash": "sha256-WWcPiqb1YxNphNAWmJJuz7IDeD/vapRhSbUAjeFV2ZI=",
+    "lastModified": 1795913197,
+    "archive": {
+      "hash": "sha256-PzTNkYjn+/sA1uVtKN4nUg4FRC8wts9HsszpbUyzVas=",
+      "outHash": "sha256-iSXCzCpETFV00VgNwZZwv/CM2SQApJJ3SSwY9vez590="
+    },
+    "public": true,
+    "tag": "v6.12.6",
+    "version": "6.12.6"
+  },
+  "nixpkgs": {
+    "type": "github",
+    "owner": "NixOS",
+    "repo": "nixpkgs",
+    "rev": "23bf3288d87fd6d46b0f2ef6e7050b770839f5d6",
+    "narHash": "sha256-NxW4dvb9hbBje56jymYsBWiG0ychvcbDJknuLDnO7zE=",
+    "lastModified": 1797460341,
+    "public": true
+  }
+}
