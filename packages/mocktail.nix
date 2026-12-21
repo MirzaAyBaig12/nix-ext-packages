@@ -10,6 +10,10 @@
   nixpkgs has the ABI-compatible 7.387 as libplacebo.so.387; preFixup adds a
   soname symlink in the bundled lib dir so autoPatchelf can resolve it.
 
+  The binaries also want libyaml-0.so.2 (Ubuntu 26.04's 0.2.5 soname), while
+  nixpkgs ships 0.2.6 as libyaml-0.so.1. We provide libyaml 0.2.5 for this
+  package so autoPatchelf resolves the real SONAME instead of a risky shim.
+
   Keep `version`, the GitHub-release `url` and `hash` as plain strings so
   scripts/update.sh can bump them.
 */
@@ -44,6 +48,17 @@ let
   pname = "mocktail";
   version = "1.0.5";
 
+  # Mocktail's binaries are linked against libyaml-0.so.2 (0.2.5). nixpkgs
+  # ships 0.2.6 as libyaml-0.so.1, so autoPatchelf can't satisfy it; keep a
+  # local 0.2.5 for this package instead of a soname shim.
+  libyaml_0_2_5 = libyaml.overrideAttrs (old: rec {
+    version = "0.2.5";
+    src = fetchurl {
+      url = "https://github.com/yaml/libyaml/archive/refs/tags/${version}.tar.gz";
+      hash = "sha256-+iQNvyYr4FPziYAG1QLVFJNsgY5CKv3PM5IcY77Zvy4=";
+    };
+  });
+
   src = fetchurl {
     url = "https://github.com/komaruworld/mocktail/releases/download/${version}/mocktail_${version}_amd64.deb";
     hash = "sha256-PSJ9e5fUt791IRfXrbi6e9l9tHjMOuchW7iyyk5KskQ=";
@@ -69,7 +84,7 @@ stdenv.mkDerivation {
     curl
     openssl
     zlib
-    libyaml
+    libyaml_0_2_5
     libpng
     libelf
     fontconfig
