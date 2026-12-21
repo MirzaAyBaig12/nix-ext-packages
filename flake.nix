@@ -1,31 +1,12 @@
 {
   description = "External Packages for NixOS";
 
-  inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-
-    # Plain source trees used by the programs.natsumi module (modules/natsumi.nix).
-    # scripts/update-natsumi.sh bumps the natsumi tag below and refreshes both locks.
-    fx-autoconfig = {
-      url = "github:MrOtherGuy/fx-autoconfig";
-      flake = false;
-    };
-    # Pinned to a tagged release (the repo doesn't publish release assets).
-    natsumi = {
-      url = "github:greeeen-dev/natsumi-browser/v6.12.6";
-      flake = false;
-    };
-  };
-
+  # Inputs are pinned with tack (.tack/pins.toml), update them with `tack update`.
   outputs =
-    {
-      self,
-      nixpkgs,
-      fx-autoconfig,
-      natsumi,
-      ...
-    }:
+    { self, ... }@args:
     let
+      inputs = (import ./.tack) { overrides = args.tackOverrides or { }; };
+      inherit (inputs) nixpkgs fx-autoconfig natsumi;
       system = "x86_64-linux";
       # Antra is licensed under the Elastic License 2.0, which nixpkgs marks
       # unfree; the consuming system already sets nixpkgs.config.allowUnfree.

@@ -25,6 +25,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: ./scripts/update.sh
 
+      - name: Install tack
+        run: nix profile install nixpkgs#tack
+
       - name: Bump natsumi module sources
         run: ./scripts/update-natsumi.sh
 
