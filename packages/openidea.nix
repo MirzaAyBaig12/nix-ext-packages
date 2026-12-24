@@ -27,11 +27,11 @@
 
 let
   pname = "openidea";
-  version = "0.1.63-nightly.20261223";
+  version = "0.1.63";
 
   src = fetchurl {
     url = "https://github.com/l0ng-ai/openidea/releases/download/v${version}/OpenIDEA_${version}_amd64.deb";
-    hash = "sha256-H50s2V5ut1SR4lS4dFCvwlDn6ZU0V6gXzjxmXSHI4QI=";
+    hash = "sha256-hzySNtbw9Wlcy1d5W+CSvSaje+uu97sCQzY+sPiztjs=";
   };
 
   # The deb's payload, untouched.
