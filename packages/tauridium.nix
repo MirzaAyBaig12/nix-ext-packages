@@ -38,11 +38,11 @@
 
 let
   pname = "tauridium";
-  version = "1.0.14";
+  version = "1.1.0";
 
   src = fetchurl {
     url = "https://github.com/Akkitto/Tauridium/releases/download/v${version}/tauridium-${version}-linux-x64.deb";
-    hash = "sha256-k1m8o4mIMUkxD6z54zLHiE3ZbY18u2hS28GJBP6xxbs=";
+    hash = "sha256-kR9KEpoRzDKsTYkFJVlMnbdvjpvSCn8xrqJA8x5Al0I=";
   };
 in
 stdenv.mkDerivation {
