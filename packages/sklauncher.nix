@@ -6,11 +6,11 @@
 
 let
   pname = "sklauncher";
-  version = "4.0.59";
+  version = "4.0.62";
 
   src = fetchurl {
     url = "https://github.com/sklauncher/binaries/releases/download/v${version}/SKlauncher-${version}-x86_64.AppImage";
-    hash = "sha256-TZYkDTC9YIZprZBss7sm6hOrv0vb25OtQelws3vMhgQ=";
+    hash = "sha256-Ur8bMri4PnS1LFDHxcIlrMcPNe5YWAzprBFmIYxDk/E=";
   };
 
   appimageContents = appimageTools.extract {
