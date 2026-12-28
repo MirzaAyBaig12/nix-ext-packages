@@ -25,11 +25,11 @@
 
 let
   pname = "ladybird";
-  version = "2026.52.0";
+  version = "2026.52.1";
 
   src = fetchurl {
     url = "https://rpm.ladybird.org/packages/ladybird-${version}-1.fc44.x86_64.rpm";
-    hash = "sha256-aScRPFQbst3LriobMkjmmYjtJn5F7ediyhH+CB6NWv0=";
+    hash = "sha256-7y5gEeU7t2gmvBqIyquAS0FVSznt3IOCzrbW32nct5g=";
   };
 
   # The RPM payload, untouched.
