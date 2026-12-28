@@ -112,8 +112,8 @@ ladybird_latest() {
 
 for file in packages/*.nix; do
   name=$(basename "$file" .nix)
-  # grep exits 1 on no match (e.g. packages that don't fetch anything, like
-  # browser-ext-sync), which would kill the script under pipefail.
+  # grep exits 1 on no match (e.g. packages that don't fetch anything),
+  # which would kill the script under pipefail.
   urls=$(grep -oP '^\s*url = "\K[^"]+' "$file" || true)
   cur=$(grep -oP '^\s*version = "\K[^"]+' "$file" | head -1 || true)
 

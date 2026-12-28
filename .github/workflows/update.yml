@@ -25,6 +25,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: ./scripts/update.sh
 
+      - name: Bump browser extensions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ./scripts/update-crx.sh
+
       - name: Install tack
         run: nix profile install nixpkgs#tack
 

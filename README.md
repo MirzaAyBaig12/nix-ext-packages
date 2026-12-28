@@ -75,7 +75,6 @@ Lix `main` itself is built and cached by [lix-source](https://github.com/MirzaAy
 | --- | --- | --- |
 | [`antra`](packages/antra.nix) | Antra, a desktop music library builder that turns Spotify/YouTube Music/Apple Music/Amazon Music/Tidal/Qobuz/Deezer links into a tagged local FLAC/ALAC/AAC/MP3 library. Uses FFmpeg and yt-dlp from the FHS env. | Official AppImage, run in an FHS env |
 | [`bibata-material-cursor`](packages/bibata-material-cursor.nix) | Bibata Material cursor themes (dark variants), a Material Design 3 take on Bibata. nixpkgs' `bibata-cursors` has no Material variants. | Prebuilt release tarball |
-| [`browser-ext-sync`](packages/browser-ext-sync.nix) | Script that installs Chrome Web Store extensions declaratively for Helium and ungoogled-chromium, which can't install them on their own. Also pins, prunes and installs uBlock Origin (MV2). Used by the `browser-extensions` module. | Shell script (nothing fetched) |
 | [`flacora`](packages/flacora.nix) | Flacora, downloads tracks in true FLAC from Tidal, Qobuz, Amazon Music and Deezer. Needs FFmpeg and a downloader extension (fetched by the app on first use). | Official AppImage, run in an FHS env |
 | [`free-download-manager`](packages/free-download-manager.nix) | Free Download Manager (FDM), a download accelerator and organizer with browser integration and torrent support. | Official `.deb`, patched with `autoPatchelfHook` |
 | [`hydra-launcher`](packages/hydra-launcher.nix) | Hydra, an open-source game launcher. | AppImage |
@@ -95,12 +94,10 @@ Lix `main` itself is built and cached by [lix-source](https://github.com/MirzaAy
 | Module | Description |
 | --- | --- |
 | `nixosModules.natsumi` / `homeManagerModules.natsumi` | `programs.natsumi`: installs fx-autoconfig and the [Natsumi](https://github.com/greeeen-dev/natsumi-browser) theme into a Firefox-family browser (Firefox, LibreWolf, Floorp). Sources are pinned as flake inputs and auto-bumped. |
-| `homeManagerModules.browser-extensions` | `programs.ungoogled-chromium.extensions` and `programs.helium.extensions`: declarative Chrome Web Store extensions, built on `browser-ext-sync`. Doesn't install the browsers themselves. |
+| `crx.<name>` | Pinned `.crx` browser extensions (`crx.json`, refreshed by `scripts/update-crx.sh`), for use with nixium. |
 | `homeManagerModules.hydra-rpc` | `programs.hydra-rpc`: installs and configures `hydra-rpc` as a user service, plus a declarative `config.json` (blocklist, per-game overrides, extra settings). |
 | `homeManagerModules.nix-rpc` | `programs.nix-rpc`: runs a Discord Rich Presence fallback in the graphical session, with a configurable application ID and installation date. |
 
-There's also an overlay (`overlays.default`) that adds `pkgs.browser-ext-sync`
-and `pkgs.ungoogled-chromium-base`.
 
 ## Adding a package
 

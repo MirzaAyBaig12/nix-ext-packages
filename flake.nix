@@ -35,25 +35,25 @@
         doubletake = pkgs.callPackage ./packages/doubletake.nix { };
         rusty-teams = pkgs.callPackage ./packages/rusty-teams.nix { };
         bibata-material-cursor = pkgs.callPackage ./packages/bibata-material-cursor.nix { };
-        browser-ext-sync = pkgs.callPackage ./packages/browser-ext-sync.nix { };
         yapfast = pkgs.callPackage ./packages/yapfast.nix { };
         tauridium = pkgs.callPackage ./packages/tauridium.nix { };
         rt-pdf = pkgs.callPackage ./packages/rt-pdf.nix { };
       };
 
-      # `pkgs.browser-ext-sync`: declarative Web Store extensions for Helium +
-      # ungoogled-chromium (see packages/browser-ext-sync.nix).
-      #
-      # `pkgs.ungoogled-chromium-base` is the ungoogled-chromium as it was when this
-      # overlay ran. The browser-extensions module builds `.wrapped` from it, so a
-      # later overlay that replaces `pkgs.ungoogled-chromium` with `.wrapped`
-      # doesn't cause infinite recursion. Keep this overlay BEFORE such overrides.
+      # pinned .crx files, by name (crx.json, see scripts/update-crx.sh)
+      crx = builtins.mapAttrs (
+        name: e:
+        builtins.fetchurl {
+          name = "${name}-${e.version}.crx";
+          inherit (e) url;
+          sha256 = e.hash;
+        }
+      ) (builtins.fromJSON (builtins.readFile ./crx.json));
+
       overlays.default = final: prev: {
         antra = final.callPackage ./packages/antra.nix { };
-        browser-ext-sync = final.callPackage ./packages/browser-ext-sync.nix { };
         flacora = final.callPackage ./packages/flacora.nix { };
         ladybird = final.callPackage ./packages/ladybird.nix { };
-        ungoogled-chromium-base = prev.ungoogled-chromium;
       };
 
       nixosModules.natsumi = mkNatsumiModule { isHomeManager = false; };
@@ -64,8 +64,5 @@
 
       # programs.nix-rpc: idle NixOS Discord presence fallback.
       homeManagerModules.nix-rpc = mkNixRpcModule;
-
-      # programs.{ungoogled-chromium,helium}.extensions (see modules/browser-extensions.nix)
-      homeManagerModules.browser-extensions = ./modules/browser-extensions.nix;
     };
 }

@@ -1,0 +1,50 @@
+{
+  "stylus": {
+    "id": "clngdbkpkpeebahjckkjfobafhncgmne",
+    "version": "2.4.18",
+    "url": "https://clients2.google.com/service/update2/crx?response=redirect&acceptformat=crx3&prodversion=999&x=id%3Dclngdbkpkpeebahjckkjfobafhncgmne%26uc",
+    "hash": "sha256-pBaQtsVl4Buy+gQMYNVMtXYxP+nkWcTTjkHnRwnOjeo="
+  },
+  "proton-pass": {
+    "id": "ghmbeldphafepmbegfdlkpapadhbakde",
+    "version": "1.46.0",
+    "url": "https://clients2.google.com/service/update2/crx?response=redirect&acceptformat=crx3&prodversion=999&x=id%3Dghmbeldphafepmbegfdlkpapadhbakde%26uc",
+    "hash": "sha256-klTo8Z+P4CjJLQc/8C/c03axzbeC7L+hUFaR4yJn9nM="
+  },
+  "modern-wikipedia": {
+    "id": "emdkdnnopdnajipoapepbeeiemahbjcn",
+    "version": "1.41",
+    "url": "https://clients2.google.com/service/update2/crx?response=redirect&acceptformat=crx3&prodversion=999&x=id%3Demdkdnnopdnajipoapepbeeiemahbjcn%26uc",
+    "hash": "sha256-SOYmbhfgEjw7L8ZfGEKJxFNTuATjGFL7t7T4zaQtIL4="
+  },
+  "fdm": {
+    "id": "ahmpjcflkgiildlgicmcieglgoilbfdp",
+    "version": "3.3.17",
+    "url": "https://clients2.google.com/service/update2/crx?response=redirect&acceptformat=crx3&prodversion=999&x=id%3Dahmpjcflkgiildlgicmcieglgoilbfdp%26uc",
+    "hash": "sha256-psaeNNPemC1Gsho7prlOvzbB+PZixdjLx2doDfrnmzc="
+  },
+  "save-as-type": {
+    "id": "kapklhhpcnelfhlendhjfhddcddfabap",
+    "version": "1.0.5",
+    "url": "https://clients2.google.com/service/update2/crx?response=redirect&acceptformat=crx3&prodversion=999&x=id%3Dkapklhhpcnelfhlendhjfhddcddfabap%26uc",
+    "hash": "sha256-bIJ1oc/dqb6V/1rao3hWs2Wtjrv3y6GFcKleUCmDahE="
+  },
+  "violentmonkey": {
+    "id": "jinjaccalgkegednnccohejagnlnfdag",
+    "version": "2.50.0",
+    "url": "https://clients2.google.com/service/update2/crx?response=redirect&acceptformat=crx3&prodversion=999&x=id%3Djinjaccalgkegednnccohejagnlnfdag%26uc",
+    "hash": "sha256-Q0QYHk7D80lXY+Xa3NV/1zOmwJlYmtws32nSzaDn1lM="
+  },
+  "shimmer-tab": {
+    "id": "acgnlhjcipkagocfggidelbghodlddmm",
+    "version": "2.0.0",
+    "url": "https://clients2.google.com/service/update2/crx?response=redirect&acceptformat=crx3&prodversion=999&x=id%3Dacgnlhjcipkagocfggidelbghodlddmm%26uc",
+    "hash": "sha256-KXWxLVze1jcBkP18H+Pl49rbI/3Um/nXdNnpbYE6kFM="
+  },
+  "ublock-origin": {
+    "id": "fkgkibajhfbepljeaefdnfnegdcjomkh",
+    "version": "1.78.2",
+    "url": "https://github.com/gorhill/uBlock/releases/download/1.78.2/uBlock0_1.78.2.chromium.crx",
+    "hash": "sha256-xy/5Fq2JtzSpXJuVgwaiQzxwRW2swGZQNpOZBOeBVZA="
+  }
+}
