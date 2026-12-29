@@ -6,9 +6,19 @@
   itself and helper binaries). The bundled Bionic/SDL shims in
   lib/x86_64-linux-gnu/mocktail/ are kept as shipped.
 
-  The shipped libvulkan.so asks for Ubuntu 26.04's libplacebo.so.360, while
-  nixpkgs has the ABI-compatible 7.387 as libplacebo.so.387; preFixup adds a
-  soname symlink in the bundled lib dir so autoPatchelf can resolve it.
+  The shipped libvulkan.so is linked against Ubuntu 26.04's libplacebo 7.360
+  (libplacebo.so.360, including pl_log_create_360 and the 7.360 Vulkan feature
+  ABI). nixpkgs ships 7.387 as libplacebo.so.387; aliasing that soname isn't
+  enough (pl_log_create_387 and changed Vulkan structs crash the canary), so we
+  build the exact 7.360.0 for this package and let autoPatchelf resolve the
+  real SONAME.
+
+  Mocktail's update canary requires a real libGLESv2 with all GL symbols; it
+  only probes /usr/lib/... paths that do not exist on NixOS, so it falls back
+  to its bundled Bionic GLES stub and refuses to install Roblox. The bin/mocktail
+  wrapper exports MOCKTAIL_ANGLE_LIB_DIR and MOCKTAIL_GLES_LIBRARY pointing at
+  libglvnd's GLES/EGL libraries, which Mocktail's re-execs (including the
+  graphics canary) inherit.
 
   The binaries also want libyaml-0.so.2 (Ubuntu 26.04's 0.2.5 soname), while
   nixpkgs ships 0.2.6 as libyaml-0.so.1. We provide libyaml 0.2.5 for this
@@ -21,11 +31,14 @@
   lib,
   stdenv,
   fetchurl,
+  fetchFromGitLab,
   dpkg,
   autoPatchelfHook,
+  makeWrapper,
   sdl3,
   sdl3-ttf,
   libplacebo,
+  libglvnd,
   capstone,
   minizip,
   utf8proc,
@@ -63,16 +76,29 @@ let
     url = "https://github.com/komaruworld/mocktail/releases/download/${version}/mocktail_${version}_amd64.deb";
     hash = "sha256-PSJ9e5fUt791IRfXrbi6e9l9tHjMOuchW7iyyk5KskQ=";
   };
+
+  # Mocktail's bundled libvulkan.so needs libplacebo 7.360's ABI (soname
+  # libplacebo.so.360 and pl_log_create_360); nixpkgs has 7.387 instead.
+  libplacebo_7_360 = libplacebo.overrideAttrs (old: rec {
+    version = "7.360.0";
+    src = fetchFromGitLab {
+      domain = "code.videolan.org";
+      owner = "videolan";
+      repo = "libplacebo";
+      tag = "v${version}";
+      hash = "sha256-0d1coxOMDh5/Xi0dcI5rMgQVZojVE5j9Wt9LmsES3SM=";
+    };
+  });
 in
 stdenv.mkDerivation {
   inherit pname version src;
 
-  nativeBuildInputs = [ dpkg autoPatchelfHook ];
+  nativeBuildInputs = [ dpkg autoPatchelfHook makeWrapper ];
 
   buildInputs = [
     sdl3
     sdl3-ttf
-    libplacebo
+    libplacebo_7_360
     capstone
     minizip
     utf8proc
@@ -89,6 +115,7 @@ stdenv.mkDerivation {
     libelf
     fontconfig
     glib
+    libglvnd
   ];
 
   unpackPhase = ''
@@ -104,11 +131,10 @@ stdenv.mkDerivation {
     runHook postInstall
   '';
 
-  preFixup = ''
-    mkdir -p $out/lib/x86_64-linux-gnu/mocktail
-    ln -s ${libplacebo}/lib/libplacebo.so.387 \
-      $out/lib/x86_64-linux-gnu/mocktail/libplacebo.so.360
-    addAutoPatchelfSearchPath "$out/lib/x86_64-linux-gnu/mocktail"
+  postFixup = ''
+    wrapProgram $out/bin/mocktail \
+      --set-default MOCKTAIL_ANGLE_LIB_DIR "${libglvnd}/lib" \
+      --set-default MOCKTAIL_GLES_LIBRARY "${libglvnd}/lib/libGLESv2.so.2"
   '';
 
   meta = {
