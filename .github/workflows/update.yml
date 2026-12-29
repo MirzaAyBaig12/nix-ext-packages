@@ -11,6 +11,9 @@ permissions:
 jobs:
   update:
     runs-on: ubuntu-latest
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v6
 
@@ -21,13 +24,9 @@ jobs:
             experimental-features = nix-command flakes
 
       - name: Bump versions and hashes
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: ./scripts/update.sh
 
       - name: Bump browser extensions
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: ./scripts/update-crx.sh
 
       - name: Install tack
