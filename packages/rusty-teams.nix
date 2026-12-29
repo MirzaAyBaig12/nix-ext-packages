@@ -29,11 +29,11 @@
 
 let
   pname = "rusty-teams";
-  version = "0.13.0-nightly.202612280958";
+  version = "0.13.0-nightly.202612290945";
 
   src = fetchurl {
     url = "https://github.com/danieldaeschle/rusty-teams/releases/download/v${version}/rusty-teams-${version}-linux-x86_64.deb";
-    hash = "sha256-6fWk+q5y9eqLERouKFQcRCZFtbyh5mtMVQjjahlPuHM=";
+    hash = "sha256-aYnyko6f3bpV2Ue/KDLIzo9cCpA/9/GC3scep395vSg=";
   };
 
   # The deb's payload, untouched.
