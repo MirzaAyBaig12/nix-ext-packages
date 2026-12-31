@@ -23,11 +23,11 @@
 
 let
   pname = "rt-pdf";
-  version = "0.4.0";
+  version = "0.6.1";
 
   src = fetchurl {
     url = "https://github.com/RydertHuGlIfE/rt-PDF/releases/download/v${version}/rt-PDF-v${version}.tar.gz";
-    hash = "sha256-B6N2xGxYTbeVdx23ZDG1vWLy25wbpjFCBO6scfjOLjo=";
+    hash = "sha256-+12hD+353YNzXmFWlFOsonIejWHSxf18cmBcISqES7A=";
   };
 
   pythonEnv = python3.withPackages (ps: [
