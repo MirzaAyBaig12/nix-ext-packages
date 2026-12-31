@@ -25,11 +25,11 @@
 
 let
   pname = "antra";
-  version = "3.0.0";
+  version = "3.0.1";
 
   src = fetchurl {
     url = "https://github.com/anandprtp/Antra/releases/download/v${version}/Antra-Linux.AppImage";
-    hash = "sha256-UvpfkFjPmqybBi0MFnWfKc0FmqHqmpoePGxqP29JD54=";
+    hash = "sha256-KHHih2FmU+1pS0UY7xIXEzts6dldat24SW24y3m2etE=";
   };
 
   # Unpack the AppImage's squashfs without running its runtime.
