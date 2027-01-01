@@ -86,6 +86,7 @@ Lix `main` itself is built and cached by [lix-source](https://github.com/MirzaAy
 | [`openidea`](packages/openidea.nix) | OpenIDEA, an open-source IDE inspired by IntelliJ IDEA, rebuilt in Rust (Tauri). Not affiliated with JetBrains, and JetBrains plugins don't work with it. | Official `.deb`, run in an FHS env |
 | [`sklauncher`](packages/sklauncher.nix) | SKLauncher, a Minecraft launcher. | AppImage |
 | [`tauridium`](packages/tauridium.nix) | Tauridium, a lightweight Tauri-based web app hub compatible with Ferdium (uses native WebKitGTK instead of Electron). | Official `.deb`, patched with `autoPatchelfHook` |
+| [`thunderbird-tray`](packages/thunderbird-tray.nix) | Tray for Thunderbird native-messaging host: keeps Thunderbird in the system tray on Linux (hide on close, unread badge, quick actions). Install the companion add-on in Thunderbird and run `thunderbird-tray install`. | Source tarball (Python + PyQt6), built with `buildPythonApplication` |
 | [`ventoy`](packages/ventoy.nix) | Ventoy, a tool to create bootable USB drives for ISO/WIM/IMG/VHD(x)/EFI files. Provides `ventoy` (CLI), `ventoy-web` (web UI) and `ventoy-gui` (GTK3 GUI). | Upstream release tarball, patched except the GTK3 binary |
 | [`yapfast`](packages/yapfast.nix) | Yapfast, a native Discord/Matrix client that stays light on memory. Tracks upstream nightlies (GitHub prereleases), not the older stable release. | Official Arch `.pkg.tar.zst`, run in an FHS env |
 
