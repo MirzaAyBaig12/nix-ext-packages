@@ -37,7 +37,6 @@
         bibata-material-cursor = pkgs.callPackage ./packages/bibata-material-cursor.nix { };
         yapfast = pkgs.callPackage ./packages/yapfast.nix { };
         tauridium = pkgs.callPackage ./packages/tauridium.nix { };
-        rt-pdf = pkgs.callPackage ./packages/rt-pdf.nix { };
         thunderbird-tray = pkgs.callPackage ./packages/thunderbird-tray.nix { };
         betterbird = pkgs.callPackage ./packages/betterbird.nix { };
       };
