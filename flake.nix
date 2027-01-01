@@ -38,6 +38,7 @@
         yapfast = pkgs.callPackage ./packages/yapfast.nix { };
         tauridium = pkgs.callPackage ./packages/tauridium.nix { };
         rt-pdf = pkgs.callPackage ./packages/rt-pdf.nix { };
+        betterbird = pkgs.callPackage ./packages/betterbird.nix { };
       };
 
       # pinned .crx files, by name (crx.json, see scripts/update-crx.sh)
