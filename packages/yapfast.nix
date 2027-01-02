@@ -16,7 +16,7 @@
 {
   lib,
   stdenvNoCC,
-  fetchurl,
+  curl,
   zstd,
   buildFHSEnv,
   writeShellScript,
@@ -53,10 +53,39 @@ let
   pname = "yapfast";
   version = "0.6.0-nightly.20261230.35";
   pkgver = "0.6.0nightly.20261230.35";
+  url = "https://github.com/yapfast/yapfast/releases/download/v${version}/yapfast-${pkgver}-1-x86_64.pkg.tar.zst";
+  hash = "sha256-5BMLMW4Ay/j/0xUaAlkFKbo6ZaYfYJJliqKwK/US2tg=";
 
-  src = fetchurl {
-    url = "https://github.com/yapfast/yapfast/releases/download/v${version}/yapfast-${pkgver}-1-x86_64.pkg.tar.zst";
-    hash = "sha256-5BMLMW4Ay/j/0xUaAlkFKbo6ZaYfYJJliqKwK/US2tg=";
+  # The upstream .pkg.tar.zst currently contains an unrelated /nix/store
+  # string, which makes a plain fixed-output fetchurl fail on stricter Nix
+  # ("fixed output derivation ... is not allowed to refer to other store
+  # paths"). Fetch as a fixed-output derivation and discard those references.
+  src = stdenvNoCC.mkDerivation {
+    name = "yapfast-${pkgver}-1-x86_64.pkg.tar.zst";
+    inherit url;
+
+    nativeBuildInputs = [
+      curl
+      cacert
+    ];
+
+    dontUnpack = true;
+    dontBuild = true;
+
+    installPhase = ''
+      runHook preInstall
+      curl -fsSL -o "$out" "$url"
+      runHook postInstall
+    '';
+
+    SSL_CERT_FILE = "${cacert}/etc/ssl/certs/ca-bundle.crt";
+
+    outputHashAlgo = "sha256";
+    outputHashMode = "flat";
+    outputHash = hash;
+
+    __structuredAttrs = true;
+    unsafeDiscardReferences.out = true;
   };
 
   # The Arch payload, untouched.
